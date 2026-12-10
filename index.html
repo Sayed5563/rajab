@@ -91,6 +91,40 @@ footer{text-align:center;color:var(--muted);font-size:.8em;padding:20px}
 table.t{width:100%;border-collapse:collapse;font-size:.9em}
 table.t td,table.t th{border-bottom:1px solid var(--line);padding:6px;text-align:right;vertical-align:top}
 table.t th{color:var(--green)}
+.pgbtn{display:inline-block;margin:6px 0}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jump a{padding:2px 12px;border-radius:999px;background:#eef6f1;color:var(--green);text-decoration:none;font-size:.85em}
+.card.night{border-right:5px solid #31507a}
+.card.dayc{border-right:5px solid var(--gold)}
+#tday,#tcommon{scroll-margin-top:64px}
+h2[id]{scroll-margin-top:64px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.thumbs figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;text-align:center}
+.thumbs img{width:100%;border-radius:6px;display:block;aspect-ratio:584/827;object-fit:cover;background:#eee}
+.thumbs figcaption{font-size:.75em;color:var(--muted);line-height:1.5;margin-top:4px}
+.pv{position:fixed;inset:0;background:rgba(10,20,16,.92);z-index:100;display:none;flex-direction:column}
+.pv.on{display:flex}
+.pvbar{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px;color:#fff;font-size:.9em}
+.pvbar button{background:#ffffff22;color:#fff;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:.9em;cursor:pointer;margin:0 2px}
+.pvbody{flex:1;overflow:auto;text-align:center;padding:0 4px 20px;-webkit-overflow-scrolling:touch}
+.pvbody img{width:100%;max-width:900px;border-radius:6px;background:#fff}
+.tools{position:fixed;left:8px;bottom:10px;z-index:30;display:flex;flex-direction:column;gap:5px;opacity:.88}
+.tools button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--green);font:inherit;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+body.dark{--bg:#111916;--card:#1a2420;--ink:#e9e4d8;--muted:#a6a090;--line:#2f3d37;--done:#1d3a2e;--gold-soft:#3b3220;--green:#7fc8a9;--green2:#6bb596}
+body.dark nav.tabs{background:#1a2420}
+body.dark nav.tabs button.on{background:#2f7a61;color:#fff}
+body.dark .dua{background:#1f2a25;border-color:#3b3220}
+body.dark .det{background:#16201c}
+body.dark .note,body.dark .jump a,body.dark .toc a{background:#1c2f27}
+body.dark .warn,body.dark .reward{background:#2e2818}
+body.dark .reward b,body.dark .badge{color:#e3c27a}
+body.dark .badge.g{background:#1c2f27;color:#7fc8a9}
+body.dark .badge.r{background:#3a2420;color:#e8a296}
+body.dark .cell.today{background:#25301f}
+body.dark .btn{background:#2f7a61;border-color:#2f7a61}
+body.dark .btn.o{background:transparent;color:#7fc8a9;border-color:#7fc8a9}
+body.dark input[type=date]{background:#1a2420;color:var(--ink)}
+@media print{.tools,.pv{display:none!important}}
 @media print{nav.tabs,.btn,input[type=checkbox]{display:none!important} section.view{display:block!important} details{display:block} .det{display:block}}
 </style>
 </head>
@@ -107,6 +141,7 @@ table.t th{color:var(--green)}
   <button data-v="daily">🔁 أعمال كل يوم</button>
   <button data-v="duas">🤲 الأدعية</button>
   <button data-v="big">⭐ الأعمال الكبرى</button>
+  <button data-v="pages">📄 صور الكتيّب</button>
   <button data-v="count">📿 العدّادات</button>
   <button data-v="help">⚙️ الإعدادات</button>
 </nav>
@@ -140,6 +175,9 @@ table.t th{color:var(--green)}
 <!-- ============ BIG ============ -->
 <section class="view" id="v-big"></section>
 
+<!-- ============ PAGES ============ -->
+<section class="view" id="v-pages"></section>
+
 <!-- ============ COUNTERS ============ -->
 <section class="view" id="v-count"></section>
 
@@ -151,7 +189,7 @@ table.t th{color:var(--green)}
     <p>اليوم الأول من رجب (النهار) حسب الإعداد الحالي:</p>
     <input type="date" id="startDate">
     <button class="btn s" id="saveStart">حفظ</button>
-    <p class="muted">القيمة الافتراضية: الجمعة ١١ ديسمبر ٢٠٢٦ (فتكون الليلة الأولى ليلة الجمعة ١٠ ديسمبر). إن ثبت الهلال في بلدك بيوم مختلف غيّر التاريخ هنا وسيتعدّل الجدول كلّه.</p>
+    <p class="muted">القيمة الافتراضية: السبت ١٢ ديسمبر ٢٠٢٦ (فتكون الليلة الأولى ليلة السبت، من مغرب الجمعة ١١ ديسمبر). إن ثبت الهلال في بلدك بيوم مختلف غيّر التاريخ هنا وسيتعدّل الجدول كلّه.</p>
   </div>
   <div class="card">
     <h3>كيف أستعمل الموقع؟</h3>
@@ -167,16 +205,25 @@ table.t th{color:var(--green)}
   </div>
   <div class="card">
     <h3>حفظ ونقل</h3>
-    <button class="btn hostOff" id="dl">⬇️ تنزيل الموقع (ملف واحد)</button>
     <button class="btn o hostOff" onclick="window.print()">🖨️ طباعة</button>
     <button class="btn o" id="exp">نسخ تقدّمي</button>
     <button class="btn o" id="imp">لصق تقدّم محفوظ</button>
     <button class="btn o" id="reset" style="border-color:var(--red);color:var(--red)">مسح كل العلامات</button>
     <div id="msgBox" class="warn" style="display:none;margin-top:10px"></div>
-    <p class="muted">الملف يعمل بلا إنترنت: افتحه من الهاتف أو الحاسوب بأي متصفح. يمكنك «إضافته إلى الشاشة الرئيسية» من قائمة المتصفح.</p>
+    <p class="muted">أزرار أسفل يسار الشاشة: تكبير/تصغير الخط، والوضع الليلي، والعودة للأعلى. الموقع يعمل بلا إنترنت بعد فتحه أول مرة: افتحه من الهاتف أو الحاسوب بأي متصفح. يمكنك «إضافته إلى الشاشة الرئيسية» من قائمة المتصفح.</p>
   </div>
 </section>
 </main>
+<div class="tools">
+  <button onclick="fsz(-1)" title="تصغير الخط" aria-label="تصغير الخط">أ−</button>
+  <button onclick="fsz(1)" title="تكبير الخط" aria-label="تكبير الخط">أ+</button>
+  <button onclick="dark()" title="الوضع الليلي" aria-label="الوضع الليلي">🌓</button>
+  <button onclick="window.scrollTo(0,0)" title="إلى الأعلى" aria-label="إلى الأعلى">⬆</button>
+</div>
+<div id="pv" class="pv" onclick="if(event.target===this)pvClose()">
+  <div class="pvbar"><button onclick="pvClose()">✕ إغلاق</button><span id="pvT"></span><span><button id="pvP" onclick="pvGo(-1)">→ السابقة</button><button id="pvN" onclick="pvGo(1)">التالية ←</button></span></div>
+  <div class="pvbody"><img id="pvI" alt="صفحة من كتيّب أين الرجبيون"></div>
+</div>
 <footer>«رجب شهر الله الأصمّ، والعبد عبدي والرحمة رحمتي» — نسألكم الدعاء</footer>
 
 <script>
@@ -311,10 +358,9 @@ const FRIDAY = [
 
 /* أعمال الليالي */
 const NIGHTS = {
-1:{badges:['أول ليلة','ليلة الرغائب'],items:[
+1:{badges:['أول ليلة'],items:[
  S('استهلال هلال رجب والدعاء عند رؤيته','',39,{dua:'hilal'}),
  S('الغسل','«من أدرك شهر رجب فاغتسل في أوله ووسطه وآخره خرج من ذنوبه كيوم ولدته أمه».',40),
- S('★ عمل ليلة الرغائب — هذه السنة تجتمع مع أول ليلة لأنها ليلة جمعة','اثنتا عشرة ركعة بين المغرب والعشاء (ركعتين ركعتين). في كل ركعة: الحمد مرة، القدر ٣، التوحيد ١٢. انظر الخطوات كاملة في ⭐ الأعمال الكبرى.',32,{core:1,big:'raghaib'}),
  S('إحياء الليلة بالعبادة','من الليالي الأربع التي كان أمير المؤمنين عليه السلام يفرّغ نفسه فيها للعبادة.',39),
  S('دعاء أول ليلة من رجب بعد العشاء','',40,{dua:'night1'}),
  S('صلاة الليلة الأولى (اختر إحداهما)','<b>الأولى:</b> بعد المغرب عشرون ركعة، في كل ركعة الحمد والتوحيد مرة. <br><b>الثانية:</b> ركعتان بعد العشاء: الأولى الحمد، ألم نشرح مرة، التوحيد ٣؛ والثانية الحمد، ألم نشرح، الفلق، الناس. ثم «لا إله إلا الله» ٣٠ و«اللهمّ صلّ على محمد وآل محمد» ٣٠.',40),
@@ -379,6 +425,25 @@ const NIGHTS = {
  S('صلاة أول ليلة من شعبان (إن ثبت الهلال)','منها: اثنتا عشرة ركعة، في كل ركعة الحمد والتوحيد ١٥ مرة؛ وصلوات أخرى ص ١١١.',111),
 ]},
 };
+
+/* ليلة الرغائب: أول ليلة جمعة من رجب — تُحسب من التاريخ */
+const RAGHAIB = [
+ S('★ صلاة ليلة الرغائب (بين المغرب والعشاء)','اثنتا عشرة ركعة (ركعتين ركعتين). في كل ركعة: الحمد مرة، والقدر ٣، والتوحيد ١٢. ثم الصلاة على النبي وآله ٧٠، وسجدتان بينهما «ربّ اغفر وارحم…» ٧٠، وتسأل حاجتك في السجود. الخطوات كاملة في ⭐ الأعمال الكبرى.',32,{core:1,big:'raghaib',img:[20]}),
+ S('الإكثار من الصلاة على محمد وآل محمد في ليلة الرغائب','«ينبغي لمن سمع هذا الخبر أن يكثر في هذه الليلة من الصلوات على الملائكة» — اقرأ دعاء الصحيفة السجادية في الصلاة على حملة العرش إن تيسّر.',34),
+];
+const RAGHAIB_FAST = S('صوم الخميس (أول خميس من رجب)','يُستحب صومه قبل صلاة ليلة الرغائب الليلة. فإن لم تصمه فأتِ بالصلاة برجاء المطلوبية.',32,{core:1});
+function raghaibNight(){for(let n=1;n<=7;n++) if(dateOf(n).getDay()===5) return n; return 0;}
+
+/* صفحات كتيّب «أين الرجبيون؟» (صور) */
+const IMG = {arjuhu:[8],yamlik:[9],khab:[10],sabr:[11],sixty:[7],aminallah:[23,24],n13a:[21,22],n13b:[22],umdawud:[28,29,30,31,32]};
+const TIMG = [['الصوم',[6]],['ركعتا هذه الليلة',[7]],['الاستغفار ٧٠',[12,13,14]],['أذكار الصباح والمساء',[18]],['حصّة اليوم من أذكار الشهر',[12,13,14,15,16]],['صلاة يوم الجمعة في رجب',[17]],['«قل هو الله أحد» مئة مرة',[16]]];
+const BLOCKIMG = {n13:[21,22],n15:[25,26],n27:[33],d15:[27,28],d27:[34]};
+const PAGES = [
+ ['الأعمال العامة',[[6,'الصوم'],[7,'صلاة كل ليلة (الستون ركعة)'],[8,'دعاء يا مَن أرجوه'],[9,'دعاء يا مَن يملك حوائج السائلين'],[10,'دعاء خاب الوافدون'],[11,'دعاء صبر الشاكرين'],[12,'الاستغفار — الصيغة الأولى'],[13,'الاستغفار — الصيغة الثانية'],[14,'الاستغفار — الصيغة الثالثة'],[15,'التهليل'],[16,'قراءة سورة التوحيد'],[17,'صلاة يوم الجمعة'],[18,'سور القرآن كل يوم وليلة']]],
+ ['الأعمال الخاصة',[[20,'ليلة الرغائب'],[21,'أعمال الليلة ١٣ ودعاؤها'],[22,'دعاء آخر في الليلة ١٣'],[23,'زيارة أمين الله (١)'],[24,'زيارة أمين الله (٢)'],[25,'ليلة النصف (١)'],[26,'ليلة النصف (٢)'],[27,'يوم النصف'],[28,'دعاء أم داود (١)'],[29,'دعاء أم داود (٢)'],[30,'دعاء أم داود (٣)'],[31,'دعاء أم داود (٤)'],[32,'دعاء أم داود (٥)'],[33,'ليلة المبعث'],[34,'يوم المبعث'],[35,'خاتمة']]]
+];
+const imgSrc = n => `img/p-${String(n).padStart(2,'0')}.jpg`;
+const imgBtn = (pages,label='📄 صورة الصفحة من الكتيّب') => pages&&pages.length?`<button class="btn o s pgbtn" onclick='pv(${JSON.stringify(pages)},0)'>${label}${pages.length>1?' ('+AR(pages.length)+' صفحات)':''}</button>`:'';
 
 /* ثواب صوم كل يوم */
 const FAST = {
@@ -469,7 +534,9 @@ const DAYS = {
 /* ===================== DATE LOGIC ===================== */
 const LS = 'rajab1448_v1';
 let st = {}; try{st=JSON.parse(localStorage.getItem(LS)||'{}')||{};}catch(e){st={};}
-st.done ||= {}; st.cnt ||= {}; st.start ||= '2026-12-11';
+st.done ||= {}; st.cnt ||= {}; st.start ||= '2026-12-12';
+if(!st.v){ if(st.start==='2026-12-11') st.start='2026-12-12'; st.v=2; }
+st.fs ||= 1;
 const save = ()=>{try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){}};
 const WD = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -484,6 +551,8 @@ function taskHTML(it,key){
   let det = it.d||'';
   if(it.dua) det += `<div class="dua">${DUAS[it.dua].txt}</div>`;
   if(it.big) det += `<p><a href="#" onclick="go('big','${it.big}');return false">← افتح الطريقة كاملة</a></p>`;
+  const im = it.img || (it.dua&&IMG[it.dua]) || (TIMG.find(([s])=>it.t.startsWith(s))||[])[1];
+  if(im) det += imgBtn(im);
   const ref = it.ref?` <span class="ref">ص ${AR(it.ref)}</span>`:'';
   const core = it.core?' <span class="badge r">أساسي</span>':'';
   return `<li class="${done?'done':''}"><div class="row"><input type="checkbox" data-k="${key}" ${done?'checked':''}>
@@ -494,20 +563,23 @@ function list(items,prefix){return `<ul class="tasks">${items.map((it,i)=>taskHT
 function badges(arr,cls=''){return (arr||[]).map(b=>`<span class="badge ${cls}">${b}</span>`).join('');}
 
 function nightBlock(n){
-  const N = NIGHTS[n]; if(!N) return '';
+  const N = NIGHTS[n]||{items:[]}; const rg = n===raghaibNight();
   const eve = dateOf(n); eve.setDate(eve.getDate()-1);
-  return `<div class="card"><h3>🌙 الليلة ${AR(n)} من رجب ${badges(N.badges)}</h3>
-  <div class="muted">تبدأ من مغرب ${fmt(eve)}${n===1?' — ليلة الجمعة':''}</div>
-  ${list(N.items,'n'+n)}
+  return `<div class="card night"><h3>🌙 الليلة ${AR(n)} من رجب ${badges(N.badges)}${rg?'<span class="badge r">ليلة الرغائب</span>':''}</h3>
+  <div class="muted">ليلة ${WD[dateOf(n).getDay()]} — تبدأ من مغرب ${fmt(eve)}</div>
+  ${rg?`<div class="note"><b>الليلة ليلة الرغائب</b> (أول ليلة جمعة من رجب).</div>`+list(RAGHAIB,'r'+n):''}
+  ${list(N.items,'n'+n)}${imgBtn(BLOCKIMG['n'+n],'📄 صفحات الكتيّب لهذه الليلة')}
   <p class="muted">ومن أعمال كل ليلة: ركعتا الليلة (الستين ركعة) — مذكورة في قائمة «أعمال كل يوم» أدناه.</p></div>`;
 }
 function dayBlock(n){
   const D = DAYS[n]||{items:[]}; const fri=isFri(n);
   let items = D.items.slice();
-  let h = `<div class="card"><h3>☀️ اليوم ${AR(n)} من رجب ${badges(D.badges)} ${fri?'<span class="badge g">جمعة</span>':''}</h3>
+  let h = `<div class="card dayc"><h3>☀️ اليوم ${AR(n)} من رجب ${badges(D.badges)} ${fri?'<span class="badge g">جمعة</span>':''}</h3>
   <div class="muted">${fmt(dateOf(n))}</div>
   <div class="reward"><b>ثواب صوم ${AR(n)} يوماً من رجب:</b> ${FAST[n]}</div>`;
+  if(n===raghaibNight()-1) h += `<b>قبل ليلة الرغائب:</b>`+list([RAGHAIB_FAST],'rt'+n);
   if(items.length) h += `<b>أعمال خاصة بهذا اليوم:</b>`+list(items,'d'+n);
+  h += imgBtn(BLOCKIMG['d'+n],'📄 صفحات الكتيّب لهذا اليوم');
   if(fri) h += `<b>أعمال الجمعة في رجب:</b>`+list(FRIDAY,'f'+n);
   h += `</div>`;
   return h;
@@ -518,6 +590,8 @@ function commonBlock(n,open){
 }
 function keysOf(n){
   const k=[]; (NIGHTS[n]?.items||[]).forEach((_,i)=>k.push(`n${n}-${i}`));
+  if(n===raghaibNight()) RAGHAIB.forEach((_,i)=>k.push(`r${n}-${i}`));
+  if(n===raghaibNight()-1) k.push(`rt${n}-0`);
   (DAYS[n]?.items||[]).forEach((_,i)=>k.push(`d${n}-${i}`));
   if(isFri(n)) FRIDAY.forEach((_,i)=>k.push(`f${n}-${i}`));
   COMMON.forEach((_,i)=>k.push(`c${n}-${i}`)); return k;
@@ -530,17 +604,20 @@ function renderToday(){
   let h='';
   if(i<0){h=`<div class="card hero"><div class="big">لم يدخل رجب بعد</div><p>يبدأ رجب بعد ${AR(-i)} يوم. الليلة الأولى مساء ${fmt(new Date(dateOf(1).getTime()-864e5))}.</p></div>`;}
   else if(i===0){
+    const rn=raghaibNight();
     h=`<div class="card hero"><div class="big">الليلة: أول ليلة من رجب 🌙</div>
-    <p>الليلة الأولى تبدأ من مغرب اليوم، وغداً ${fmt(dateOf(1))} أول أيام الشهر.</p>
-    <div class="note"><b>تنبيه مهم:</b> هذه السنة أول ليلة من رجب هي <b>ليلة الجمعة</b>، فتجتمع مع <b>ليلة الرغائب</b>. يُستحب صوم الخميس (اليوم) قبلها، فإن لم تصمه فأتِ بصلاة الرغائب برجاء المطلوبية.</div>
-    <div class="warn">رتّب ليلتك: ① الغسل ← ② بين المغرب والعشاء صلاة الرغائب ← ③ بعد العشاء دعاء أول ليلة ← ④ ركعتا كل ليلة ← ⑤ ما تيسّر من الإحياء والزيارة. ونيّة صوم الغد.</div></div>`;
+    <p>تبدأ من مغرب اليوم (${fmt(new Date())})، وهي <b>ليلة ${WD[dateOf(1).getDay()]}</b>. وغداً ${fmt(dateOf(1))} أول أيام الشهر.</p>
+    <div class="warn">رتّب ليلتك: ① استهلال الهلال ودعاؤه ← ② الغسل ← ③ صلاة الليلة الأولى ← ④ بعد العشاء دعاء أول ليلة ← ⑤ ركعتا كل ليلة ← ⑥ ما تيسّر من الإحياء والزيارة. ونيّة صوم الغد.</div>
+    ${rn?`<div class="note">📌 <b>ليلة الرغائب</b> هذه السنة: ليلة الجمعة — <b>الليلة ${AR(rn)}</b> من رجب (من مغرب ${fmt(dateOf(rn-1))})، ويُستحب صوم ذلك الخميس.</div>`:''}</div>`;
     h+=nightBlock(1)+commonBlock(1,false);
   } else if(i<=30){
+    const pr=progress(i), pc=Math.round(pr.d/pr.t*100), eve=new Date().getHours()>=17;
     h=`<div class="card hero"><div class="big">اليوم ${AR(i)} من رجب</div><div>${fmt(dateOf(i))}</div>
-    <p class="muted">الأعمال مرتّبة: نهار اليوم أولاً، ثم الليلة القادمة (من مغرب اليوم).</p></div>`;
-    h+=dayBlock(i)+commonBlock(i,true);
-    if(i<30) h+=`<h2>الليلة القادمة</h2>`+nightBlock(i+1);
-    else h+=`<div class="note">قد تكون الليلة أول شعبان — استهلّ الهلال.</div>`;
+    <div class="bar"><i style="width:${pc}%"></i></div><div class="muted">أنجزت ${AR(pr.d)} من ${AR(pr.t)} من أعمال اليوم</div>
+    <div class="jump"><a href="#" onclick="document.getElementById('tday').scrollIntoView();return false">☀️ النهار</a><a href="#" onclick="document.getElementById('tnight').scrollIntoView();return false">🌙 الليلة القادمة</a><a href="#" onclick="document.getElementById('tcommon').scrollIntoView();return false">🔁 أعمال كل يوم</a></div></div>`;
+    const dayH=`<div id="tday"></div>`+dayBlock(i), comH=`<div id="tcommon"></div>`+commonBlock(i,true);
+    const nightH = i<30 ? `<h2 id="tnight">🌙 الليلة القادمة (من مغرب اليوم)</h2>`+nightBlock(i+1) : `<div id="tnight" class="note">قد تكون الليلة أول شعبان — استهلّ الهلال.</div>`;
+    h += eve ? `<div class="note">حلّ المساء: عرضنا أعمال الليلة أولاً.</div>`+nightH+dayH+comH : dayH+comH+nightH;
   } else {
     h=`<div class="card hero"><div class="big">انقضى شهر رجب</div><p>تقبّل الله أعمالكم. يمكنك مراجعة الشهر من «جدول الشهر».</p></div>`;
   }
@@ -549,7 +626,7 @@ function renderToday(){
 function renderMonth(){
   const i=todayIndex(); let h='';
   for(let n=1;n<=30;n++){
-    const p=progress(n), b=[...(NIGHTS[n]?.badges||[]),...(DAYS[n]?.badges||[])];
+    const p=progress(n), b=[...(n===raghaibNight()?['ليلة الرغائب']:[]),...(NIGHTS[n]?.badges||[]),...(DAYS[n]?.badges||[])];
     const special = b.length? `<div>${b.slice(0,2).map(x=>`<span class="badge">${x}</span>`).join('')}</div>`:'';
     h+=`<div class="cell ${n===i||(i===0&&n===1)?'today':''} ${n<i?'past':''}" onclick="openDay(${n})">
     <div class="n">${AR(n)}</div><div class="d">${fmt(dateOf(n))}</div>
@@ -594,9 +671,9 @@ function renderDuas(){
   <br><b>أدعية وزيارات طويلة:</b><br>${LDUA_KEYS.map(k=>`<a href="#duas-${k}">${DUAS[k].t}</a>`).join('')}</div>
   <div class="note">إن رغبت في قراءة النص من مكان آخر: النصوص الطويلة مطابقة لما في «مناهل الرجاء» و«مفاتيح الجنان». قراءة الدعاء من الهاتف بخط كبير: كبّر الصفحة بإصبعين.</div>
   <h2>الأدعية القصيرة</h2>`;
-  for(const k of shortK){const d=DUAS[k]; h+=`<div class="card" id="duas-${k}"><h3>${d.t}${refT(d)}</h3><div class="muted">${d.w}</div><div class="dua">${d.txt}</div></div>`;}
+  for(const k of shortK){const d=DUAS[k]; h+=`<div class="card" id="duas-${k}"><h3>${d.t}${refT(d)}</h3><div class="muted">${d.w}</div>${imgBtn(IMG[k])}<div class="dua">${d.txt}</div></div>`;}
   h+=`<h2>الأدعية والزيارات الطويلة</h2><p class="muted">اضغط على العنوان لفتح النص.</p>`;
-  for(const k of LDUA_KEYS){const d=DUAS[k]; h+=`<div class="card" id="duas-${k}"><details><summary style="font-size:1.05em;font-weight:bold;color:var(--green)">${d.t}${refT(d)}</summary><div class="muted">${d.w}</div><div class="dua">${d.txt}</div></details></div>`;}
+  for(const k of LDUA_KEYS){const d=DUAS[k]; h+=`<div class="card" id="duas-${k}"><details><summary style="font-size:1.05em;font-weight:bold;color:var(--green)">${d.t}${refT(d)}</summary><div class="muted">${d.w}</div>${imgBtn(IMG[k])}<div class="dua">${d.txt}</div></details></div>`;}
   h+=`<h2>نصوص لم تُدرج</h2><div class="card"><p class="muted">لم تكن نصوص هذه بين يديّ بصيغة مقروءة موثوقة، فارجع إليها في الكتاب أو «مفاتيح الجنان»:</p><ul>${LONG.map(([t,p])=>`<li>${t} — <span class="ref">ص ${AR(p)}</span></li>`).join('')}</ul></div>`;
   document.getElementById('v-duas').innerHTML=h;
 }
@@ -605,7 +682,7 @@ function renderBig(){
   <div class="card toc"><a href="#big-raghaib">ليلة الرغائب</a><a href="#big-bid">الليالي والأيام البيض</a><a href="#big-umdawud">عمل أم داود</a><a href="#big-salman">صلاة سلمان</a><a href="#big-mabath">ليلة ويوم المبعث</a><a href="#big-friday">الجمعة في رجب</a></div>
 
   <div class="card" id="big-raghaib"><h3>ليلة الرغائب <span class="ref">ص ٣٢</span></h3>
-  <div class="note">هي ليلة أول جمعة من رجب. <b>هذه السنة هي الليلة الأولى من رجب نفسها</b> (ليلة الجمعة).</div>
+  <div class="note">هي ليلة أول جمعة من رجب. ${raghaibNight()?`<b>هذه السنة: الليلة ${AR(raghaibNight())} من رجب</b> — من مغرب ${fmt(dateOf(raghaibNight()-1))}.`:''} ${imgBtn([20])}</div>
   <ol>
    <li>يُستحب صوم الخميس الذي قبلها.</li>
    <li>بين المغرب والعشاء: <b>اثنتا عشرة ركعة</b>، كل ركعتين بتسليمة.</li>
@@ -623,7 +700,7 @@ function renderBig(){
   <table class="t"><tr><th>الليلة</th><th>عدد الركعات</th></tr><tr><td>١٣</td><td>ركعتان</td></tr><tr><td>١٤</td><td>أربع ركعات</td></tr><tr><td>١٥</td><td>ست ركعات</td></tr></table>
   <p><b>صيام أيامها:</b> وهو شرط عمل أم داود. «من صام الأيام البيض من رجب كتب الله له بكل يوم صيام سنة وقيامها، ووقف يوم القيامة موقف الآمنين».</p></div>
 
-  <div class="card" id="big-umdawud"><h3>عمل أم داود (الاستفتاح) — يوم ١٥ <span class="ref">ص ٧١–٧٦</span></h3>
+  <div class="card" id="big-umdawud"><h3>عمل أم داود (الاستفتاح) — يوم ١٥ <span class="ref">ص ٧١–٧٦</span></h3>${imgBtn([28, 29, 30, 31, 32])}
   <div class="note">عمل عظيم لقضاء الحوائج الصعبة وفكّ الأسرى. وقصّته أن أم داود علّمها الإمام الصادق عليه السلام فأُطلق ابنها من سجن المنصور.</div>
   <ol>
    <li><b>صوم ١٣ و١٤ و١٥</b> من رجب.</li>
@@ -645,7 +722,7 @@ function renderBig(){
   <div class="dua"><b>آخر الشهر:</b> لا إِلهَ إِلاَّ اللهُ وَحْدَهُ لا شَريكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيي وَيُميتُ، وَهُوَ حَيٌّ لا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلى كُلِّ شَيْءٍ قَديرٌ، وَصَلَّى اللهُ عَلى مُحَمَّدٍ وَآلِهِ الطّاهِرينَ، وَلا حَوْلَ وَلا قُوَّةَ إِلاّ بِاللهِ الْعَلِيِّ الْعَظيمِ. <span class="muted">ثم تمسح بها وجهك وتسأل حاجتك.</span></div>
   <p class="muted">قال النبي صلى الله عليه وآله: «هذه علامة بينكم وبين المنافقين، فإن المنافقين لا يصلّون ذلك».</p></div>
 
-  <div class="card" id="big-mabath"><h3>ليلة ويوم المبعث (٢٧) <span class="ref">ص ٨٥–١٠٣</span></h3>
+  <div class="card" id="big-mabath"><h3>ليلة ويوم المبعث (٢٧) <span class="ref">ص ٨٥–١٠٣</span></h3>${imgBtn([33, 34])}
   <p><b>الليلة:</b> الغسل، صلاة ١٢ ركعة (الحمد، الأعلى ١٠، القدر ١٠ في كل ركعة، ثم الصلاة على النبي وآله ١٠٠ والاستغفار ١٠٠)، صلاة الإمام الجواد عليه السلام، وزيارة أمير المؤمنين عليه السلام.</p>
   <p><b>اليوم:</b> الصوم (ثوابه كصيام ستين شهراً، وفي رواية ستين سنة)، الغسل، زيارة النبي وأمير المؤمنين عليهما السلام، الإكثار من الصلوات، صلاتا اليوم، الصدقة، دعاء «يا من أمر بالعفو»، سجدة الشكر. التفاصيل في صفحة يوم ٢٧.</p>
   <button class="btn s" onclick="openDay(27)">افتح يوم ٢٧</button></div>
@@ -682,7 +759,7 @@ function show(v){
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='month')renderMonth(); if(v==='today')renderToday(); if(v==='count')renderCount();
-  if(v==='day')renderDay();
+  if(v==='day')renderDay(); if(v==='pages')renderPages();
   window.scrollTo(0,0);
 }
 function go(v,anchor){show(v);setTimeout(()=>{const el=document.getElementById(v+'-'+anchor);if(!el)return;const d=el.querySelector('details');if(d)d.open=true;el.scrollIntoView({block:'start'});},30);}
@@ -702,13 +779,29 @@ function msg(h){const b=document.getElementById('msgBox');if(!h){b.style.display
 document.getElementById('exp').onclick=()=>{msg('انسخ هذا النص واحفظه في ملاحظة، ثم الصقه في الجهاز الآخر:<textarea id="expT" readonly style="width:100%;height:90px;margin-top:8px;font-size:14px" dir="ltr"></textarea><button class="btn" id="cpy">نسخ</button>');const t=document.getElementById('expT');t.value=JSON.stringify(st);document.getElementById('cpy').onclick=()=>{t.select();try{navigator.clipboard.writeText(t.value).then(()=>{document.getElementById('cpy').textContent='نُسخ ✓';},()=>document.execCommand('copy'));}catch(e){document.execCommand('copy');}};};
 document.getElementById('imp').onclick=()=>{msg('الصق نص التقدّم المحفوظ هنا:<textarea id="impT" style="width:100%;height:90px;margin-top:8px;font-size:16px" dir="ltr"></textarea><button class="btn" id="impGo">استيراد</button>');document.getElementById('impGo').onclick=()=>{try{const o=JSON.parse(document.getElementById('impT').value);o.done||={};o.cnt||={};o.start||=st.start;st=o;save();renderAll();msg('تم الاستيراد ✓');}catch(e){msg('النص غير صالح');}};};
 if(window.self!==window.top) document.querySelectorAll('.hostOff').forEach(b=>b.style.display='none');
-document.getElementById('dl').onclick=()=>{
-  const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='رجب-1448.html';a.click();
-};
-function renderAll(){renderToday();renderMonth();renderDaily();renderDuas();renderBig();renderCount();}
+function renderPages(){
+  let h=`<h2>صور صفحات الكتيّب</h2><p class="muted">من كتيّب «أين الرجبيون؟ — برنامج عبادي لشهر رجب» (تصميم وإعداد: نور الهدى زراقط)، النصّ فيه مشكول وبخط واضح. اضغط على أي صفحة لتكبيرها والتنقّل بينها.</p>`;
+  for(const [g,arr] of PAGES){ const all=arr.map(x=>x[0]);
+    h+=`<h3>${g}</h3><div class="thumbs">${arr.map(([n,c],j)=>`<figure onclick='pv(${JSON.stringify(all)},${j})'><img loading="lazy" src="${imgSrc(n)}" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('')}</div>`;}
+  document.getElementById('v-pages').innerHTML=h;
+}
+let PV={l:[],i:0};
+function pv(l,i){PV={l,i};document.getElementById('pv').classList.add('on');document.body.style.overflow='hidden';pvShow();}
+function pvShow(){const n=PV.l[PV.i],im=document.getElementById('pvI');im.src=imgSrc(n);
+  document.getElementById('pvT').textContent=PV.l.length>1?`${AR(PV.i+1)} / ${AR(PV.l.length)}`:'';
+  document.getElementById('pvP').style.visibility=PV.i>0?'visible':'hidden';document.getElementById('pvN').style.visibility=PV.i<PV.l.length-1?'visible':'hidden';
+  document.querySelector('#pv .pvbody').scrollTop=0;}
+function pvGo(d){PV.i=Math.max(0,Math.min(PV.l.length-1,PV.i+d));pvShow();}
+function pvClose(){document.getElementById('pv').classList.remove('on');document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(!document.getElementById('pv').classList.contains('on'))return;if(e.key==='Escape')pvClose();if(e.key==='ArrowLeft')pvGo(1);if(e.key==='ArrowRight')pvGo(-1);});
+(()=>{let x0=null;const b=document.getElementById('pv');b.addEventListener('touchstart',e=>{x0=e.touches.length===1?e.touches[0].clientX:null;},{passive:true});
+ b.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>60)pvGo(dx>0?1:-1);x0=null;});})();
+function applyPrefs(){document.body.style.fontSize=(18*st.fs)+'px';document.body.classList.toggle('dark',!!st.dark);}
+function fsz(d){st.fs=Math.max(.8,Math.min(1.6,Math.round((st.fs+d*.1)*10)/10));save();applyPrefs();}
+function dark(){st.dark=!st.dark;save();applyPrefs();}
+function renderAll(){applyPrefs();renderToday();renderMonth();renderDaily();renderDuas();renderBig();renderPages();renderCount();}
 renderAll();
-if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol==='https:' && window.self===window.top) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
