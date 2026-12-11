@@ -1,5 +1,5 @@
 // Offline cache. Raise VERSION whenever a file changes so phones fetch the update.
-const VERSION = 'rajab-v4';
+const VERSION = 'rajab-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', ...[6,7,8,9,10,11,12,13,14,15,16,17,18,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35].map(n => 'img/p-' + String(n).padStart(2,'0') + '.jpg')];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

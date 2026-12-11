@@ -136,6 +136,16 @@ body.dark .zk .zz{background:#1f2a25;color:var(--ink)}
 .zk .zb{display:flex;align-items:center;gap:8px}
 .zk .zb .bar{flex:1;margin:0}
 .zk .go{font-size:1em;padding:6px 18px}
+.steps .sg{font-weight:bold;color:var(--green);margin:12px 0 2px;border-bottom:1px solid var(--line)}
+.steps ol.st{margin:0;padding-right:26px;list-style:arabic-indic}
+.steps ol.st li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.steps ol.st li.done .tt{text-decoration:line-through;color:var(--muted)}
+.steps ol.st li.now{background:#fff6dc;border-radius:8px;outline:2px solid var(--gold)}
+body.dark .steps ol.st li.now{background:#2e2818}
+.steps ol.st li.opt{opacity:.85}
+.steps .zz{font-size:1.02em;background:#fffaf0;border-right:3px solid var(--gold);border-radius:6px;padding:3px 10px;margin:4px 0}
+body.dark .steps .zz{background:#1f2a25}
+.steps .zb{display:flex;align-items:center;gap:8px}.steps .zb .bar{flex:1;margin:0}.steps .cv{font-weight:bold;color:var(--green)}
 .alerts{border-right:6px solid #c0392b;background:#fdf1ee}
 .alerts ul{margin:4px 0;padding:0;list-style:none}
 .alerts li{padding:5px 0;border-bottom:1px dashed #ecd0c9;font-size:.93em}
@@ -629,6 +639,7 @@ function dayBlock(n){
   if(n===raghaibNight()-1) h += `<b>قبل ليلة الرغائب:</b>`+list([RAGHAIB_FAST],'rt'+n);
   if(items.length) h += `<b>أعمال خاصة بهذا اليوم:</b>`+list(items,'d'+n);
   h += imgBtn(BLOCKIMG['d'+n],'📄 صفحات الكتيّب لهذا اليوم');
+  if(n===15||n===27) h += `<button class="btn s" onclick="go('big','${n===15?'umdawud':'mabath'}')">📋 افتح الخطوات خطوة بخطوة</button>`;
   if(fri) h += `<b>أعمال الجمعة في رجب:</b>`+list(FRIDAY,'f'+n);
   h += `</div>`;
   return h;
@@ -667,7 +678,7 @@ function renderToday(){
     <div class="jump"><a href="#" onclick="document.getElementById('tday').scrollIntoView();return false">☀️ النهار</a><a href="#" onclick="document.getElementById('tnight').scrollIntoView();return false">🌙 الليلة القادمة</a><a href="#" onclick="document.getElementById('tcommon').scrollIntoView();return false">🔁 أعمال كل يوم</a></div></div>`;
     const dayH=`<div id="tday"></div>`+dayBlock(i), comH=`<div id="tcommon"></div>`+commonBlock(i,true);
     const nightH = i<30 ? `<h2 id="tnight">🌙 الليلة القادمة (من مغرب اليوم)</h2>`+nightBlock(i+1) : `<div id="tnight" class="note">قد تكون الليلة أول شعبان — استهلّ الهلال.</div>`;
-    h += alertsCard(i);
+    h += alertsCard(i) + stepsToday(i,i+1);
     h += eve ? `<div class="note">حلّ المساء: عرضنا أعمال الليلة أولاً.</div>`+nightH+dayH+comH : dayH+comH+nightH;
     if(i>1){const m=itemsOf(i-1).filter(([,k])=>!st.done[k]).length; if(m) h += `<div class="note">⏪ فاتك أمس ${AR(m)} عمل — <a href="#" onclick="show('missed');return false">افتح «ما فاتني»</a></div>`;}
   } else {
@@ -758,17 +769,7 @@ function renderBig(){
 
   <div class="card" id="big-umdawud"><h3>عمل أم داود (الاستفتاح) — يوم ١٥ <a href="#" class="ref bk" onclick="pvBook(71);return false">📖 ص ٧١–٧٦</a></h3>${imgBtn([28, 29, 30, 31, 32])}
   <div class="note">عمل عظيم لقضاء الحوائج الصعبة وفكّ الأسرى. وقصّته أن أم داود علّمها الإمام الصادق عليه السلام فأُطلق ابنها من سجن المنصور.</div>
-  <ol>
-   <li><b>صوم ١٣ و١٤ و١٥</b> من رجب.</li>
-   <li>يوم ١٥ <b>قبيل الزوال: الغسل</b>.</li>
-   <li>عند الزوال: <b>صلاة الظهر ونافلتها</b> (ثماني ركعات) بإحسان القنوت والركوع والسجود.</li>
-   <li>بعد صلاة الظهر: <b>ركعتان</b>، ثم «يا قاضيَ حوائج السائلين» <b>١٠٠ مرة</b>، ثم <b>نافلة العصر</b> ثماني ركعات (في رواية: في كل ركعة بعد الفاتحة التوحيد ٣ والكوثر مرة)، ثم <b>صلاة العصر</b>.</li>
-   <li>بعد العصر: البس أطهر ثيابك، واجلس في مكان نظيف مستقبل القبلة، ولا يدخل عليك أحد يشغلك.</li>
-   <li>اقرأ: <b>الحمد ١٠٠</b>، و<b>التوحيد ١٠٠</b>، و<b>آية الكرسي ١٠</b>.</li>
-   <li>ثم السور: الأنعام، الإسراء، الكهف، لقمان، يس، الصافات، فصّلت (حم السجدة)، الشورى، الدخان، الفتح، الواقعة، الملك، القلم، ثم من «إذا السماء انشقّت» إلى آخر القرآن.</li>
-   <li>ثم <b>دعاء أم داود</b> مستقبل القبلة — <a href="#" onclick="go('duas','umdawud');return false">افتح نصّ الدعاء</a>.</li>
-   <li>ثم <b>اسجد</b> ومرّغ خدّيك وقل: «اللهمّ لك سجدتُ وبك آمنتُ، فارحم ذلّي وفاقتي واجتهادي وتضرّعي ومسكنتي وفقري إليك يا ربّ»، واجتهد أن تدمع عيناك ولو قدر رأس الذبابة؛ فهي علامة الإجابة.</li>
-  </ol>
+  ${stepsHTML('umdawud')}
   <div class="warn"><b>إن لم تُحسن قراءة السور</b> أو لم تُطقها: الحمد ١٠٠، وآية الكرسي ١٠، والإخلاص ١٠٠٠ ثم الدعاء. ولأهل الضرورة والسفر يُجزي «قل هو الله أحد» ١٠٠ مرة. ويجوز هذا العمل في أيام البيض من أي شهر، ويوم عرفة.</div></div>
 
   <div class="card" id="big-salman"><h3>صلاة سلمان الفارسي (ثلاثون ركعة) <a href="#" class="ref bk" onclick="pvBook(52);return false">📖 ص ٥٢–٥٣، ٧٠، ١٠٧</a></h3>
@@ -781,6 +782,7 @@ function renderBig(){
   <div class="card" id="big-mabath"><h3>ليلة ويوم المبعث (٢٧) <a href="#" class="ref bk" onclick="pvBook(85);return false">📖 ص ٨٥–١٠٣</a></h3>${imgBtn([33, 34])}
   <p><b>الليلة:</b> الغسل، صلاة ١٢ ركعة (الحمد، الأعلى ١٠، القدر ١٠ في كل ركعة، ثم الصلاة على النبي وآله ١٠٠ والاستغفار ١٠٠)، صلاة الإمام الجواد عليه السلام، وزيارة أمير المؤمنين عليه السلام.</p>
   <p><b>اليوم:</b> الصوم (ثوابه كصيام ستين شهراً، وفي رواية ستين سنة)، الغسل، زيارة النبي وأمير المؤمنين عليهما السلام، الإكثار من الصلوات، صلاتا اليوم، الصدقة، دعاء «يا من أمر بالعفو»، سجدة الشكر. التفاصيل في صفحة يوم ٢٧.</p>
+  ${stepsHTML('mabathN')}${stepsHTML('mabathD')}
   <button class="btn s" onclick="openDay(27)">افتح يوم ٢٧</button></div>
 
   <div class="card" id="big-friday"><h3>الجمعة في رجب <a href="#" class="ref bk" onclick="pvBook(37);return false">📖 ص ٣٧</a></h3>
@@ -850,6 +852,7 @@ let F=null, wl=null;
 function fItem(n,k){
   if(n) return dailyZ(n).find(x=>x.k===k);
   if(k==='free') return {k,t:'سبحة حرّة',z:'',g:0};
+  if(STEPC[k]) return {k,...STEPC[k]};
   const c=CNT.find(x=>x[0]===k); return {k,t:'مجموع الشهر',z:c[1],g:c[2]};
 }
 function fKey(){return F.n?dKey(F.n,F.k):F.k;}
@@ -868,15 +871,93 @@ function fscAdd(d){if(!F)return;const key=fKey(),it=F.it,v0=st.cnt[key]||0,v=Mat
   if(v===v0)return; st.cnt[key]=v;
   if(it.m) st.cnt[it.m]=Math.max(0,(st.cnt[it.m]||0)+(v-v0));
   if(F.n) autoTick(F.n);
+  if(STEPC[key]){ if(v>=it.g) st.done[key]=1; else delete st.done[key]; }
   save(); const o=document.getElementById('fsc');
   if(d>0){ if(it.g&&v===it.g){vib([120,70,120,70,250]);} else if(v%33===0){vib(60);} else vib(12);
     if((it.g&&v===it.g)||v%33===0){o.classList.remove('pulse');void o.offsetWidth;o.classList.add('pulse');} }
   fscShow();}
 function fscReset(){if(!F)return;const v=st.cnt[fKey()]||0;if(!v)return;if(!confirm('تصفير هذا العدّاد؟'))return;fscAdd(-v);}
 function fscClose(){document.getElementById('fsc').classList.remove('on');document.body.style.overflow='';try{wl&&wl.release();}catch(e){}wl=null;F=null;
-  renderCount(); const on=id=>document.getElementById(id).classList.contains('on'); if(on('v-today'))renderToday(); if(on('v-daily'))renderDaily(); if(on('v-day'))renderDay(); if(on('v-missed'))renderMissed();}
+  refreshViews();}
 document.getElementById('fz').addEventListener('pointerdown',e=>{e.preventDefault();fscAdd(1);});
 document.addEventListener('keydown',e=>{if(!F)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();fscAdd(1);}if(e.key==='Escape')fscClose();});
+
+
+/* ===== قوائم الخطوات للأعمال الطويلة ===== */
+const FAT='سورة الفاتحة: «بسم الله الرحمن الرحيم ﴿الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ…﴾»';
+const AYAK='آية الكرسي: ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ…﴾ إلى ﴿…وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾';
+const SUR=(n,r)=>({t:'سورة '+n,ref:r||72});
+const STEPS={
+ umdawud:{t:'عمل أم داود — خطوة بخطوة',sub:'يوم ١٥ رجب (ويُستعدّ له بصوم ١٣ و١٤)',ref:71,g:[
+  ['📅 قبل يوم ١٥ — الصوم',[{t:'صوم يوم ١٣ رجب',ref:63},{t:'صوم يوم ١٤ رجب',ref:65},{t:'صوم يوم ١٥ رجب',ref:67}]],
+  ['🕛 يوم ١٥ — عند الظهر',[
+   {t:'الغسل قُبيل الزوال',ref:72},
+   {t:'نافلة الظهر: ثماني ركعات',d:'ركعتين ركعتين، وأحسِن القنوت والركوع والسجود.',ref:72},
+   {t:'صلاة الظهر'},
+   {t:'ركعتان بعد صلاة الظهر'},
+   {t:'«يا قاضيَ حوائج السائلين» ١٠٠ مرة',z:'«يا قاضيَ حوائجِ السائلين»',c:100,ref:72},
+   {t:'نافلة العصر: ثماني ركعات',d:'في كل ركعة: الحمد مرة، و«قل هو الله أحد» ٣ مرات، والكوثر مرة.',ref:72},
+   {t:'صلاة العصر'}]],
+  ['🧎 بعد العصر — التهيّؤ',[{t:'البس أطهر ثيابك، واجلس في مكان نظيف مستقبل القبلة',d:'واجتهد ألّا يدخل عليك أحد يكلّمك أو يشغلك.',ref:73}]],
+  ['📖 القراءة',[
+   {t:'الحمد ١٠٠ مرة',z:FAT,c:100,ref:73},{t:'«قل هو الله أحد» ١٠٠ مرة',z:SURA,c:100,ref:73},{t:'آية الكرسي ١٠ مرات',z:AYAK,c:10,ref:73},
+   SUR('الأنعام'),SUR('الإسراء (بني إسرائيل)'),SUR('الكهف'),SUR('لقمان'),SUR('يس'),SUR('الصافات'),SUR('فصّلت (حم السجدة)'),SUR('الشورى (حم عسق)'),
+   SUR('الدخان'),SUR('الفتح'),SUR('الواقعة'),SUR('الملك'),SUR('القلم (ن)'),{t:'سورة الانشقاق وكل السور بعدها إلى آخر القرآن',ref:73},
+   {opt:1,t:'بديل لمن لا يُحسن قراءة السور: «قل هو الله أحد» ١٠٠٠ مرة',d:'بدل قراءة السور الطويلة أعلاه (بعد الحمد ١٠٠ وآية الكرسي ١٠).',z:SURA,c:1000,ref:76}]],
+  ['🤲 الدعاء والسجود',[
+   {t:'دعاء أم داود (دعاء الاستفتاح) مستقبل القبلة',dua:'umdawud',ref:73},
+   {t:'السجود والتضرّع',z:'«اللهمّ لك سجدتُ وبك آمنتُ، فارحم ذلّي وفاقتي واجتهادي وتضرّعي ومسكنتي وفقري إليك يا ربّ»',d:'ضع خدّيك على الأرض، واجتهد أن تدمع عيناك ولو بقدر رأس الذبابة؛ فهي علامة الإجابة.',ref:76}]]]},
+ mabathN:{t:'ليلة المبعث — خطوة بخطوة',sub:'ليلة ٢٧ رجب',ref:85,g:[
+  ['🌙 أول الليل',[
+   {t:'الغسل',ref:86},
+   {t:'صلاة ليلة المبعث: اثنتا عشرة ركعة',d:'ركعتين ركعتين؛ في كل ركعة: الحمد مرة، و«سبّح اسم ربك الأعلى» ١٠، والقدر ١٠.',ref:85},
+   {t:'الصلاة على محمد وآل محمد ١٠٠ مرة',z:'«اللهمّ صلِّ على محمد وآل محمد»',c:100,ref:85},
+   {t:'الاستغفار ١٠٠ مرة',z:'«أستغفر الله وأتوب إليه»',c:100,ref:85},
+   {t:'زيارة أمير المؤمنين عليه السلام',dua:'aminallah',ref:86}]],
+  ['😴 نَم بعد العشاء، ثم قم أيّ ساعة من الليل',[
+   {t:'صلاة الإمام الجواد ع: اثنتا عشرة ركعة',d:'ركعتين ركعتين؛ في كل ركعة الحمد وسورة قصيرة (من بعد يس إلى آخر القرآن).',ref:85},
+   {t:'الحمد ٧ مرات',z:FAT,c:7,ref:86,d:'تقرأ هذه السبعيّات بعد كل ركعتين (كما في الكتاب)، وفي «مفاتيح الجنان»: بعد الفراغ من الصلاة كلها.'},{t:'المعوذتان ٧ مرات',z:'سورتا الفلق والناس',c:7,ref:86},{t:'«قل هو الله أحد» ٧ مرات',z:SURA,c:7,ref:86},
+   {t:'الكافرون ٧ مرات',z:'سورة «قل يا أيها الكافرون»',c:7,ref:86},{t:'القدر ٧ مرات',z:'سورة «إنا أنزلناه في ليلة القدر»',c:7,ref:86},{t:'آية الكرسي ٧ مرات',z:AYAK,c:7,ref:86},
+   {t:'دعاء هذه الليلة، ثم ادعُ بما شئت',dua:'mabathN',ref:86}]]]},
+ mabathD:{t:'يوم المبعث — خطوة بخطوة',sub:'يوم ٢٧ رجب',ref:90,g:[
+  ['🌅 أول النهار',[{t:'نيّة صوم يوم المبعث',ref:92},{t:'الغسل',ref:93},
+   {t:'زيارة النبي صلى الله عليه وآله (ولو من بعيد)',d:'اضغط رقم الصفحة لقراءة نصّ الزيارة من الكتاب.',ref:93},
+   {t:'زيارة أمير المؤمنين عليه السلام',d:'زيارة اليوم الخاصة في الكتاب ص ٩٧، ويُجزي عنها «زيارة أمين الله».',dua:'aminallah',ref:97}]],
+  ['🕌 صلاة يوم المبعث',[
+   {t:'اثنتا عشرة ركعة',d:'ركعتين ركعتين؛ في كل ركعة الحمد وسورة.',ref:100},
+   {t:'الحمد ٤ مرات',z:FAT,c:4,ref:100},{t:'«قل هو الله أحد» ٤ مرات',z:SURA,c:4,ref:100},{t:'المعوذتان ٤ مرات',z:'سورتا الفلق والناس',c:4,ref:100},
+   {t:'التسبيحات ٤ مرات',z:'«لا إله إلا الله، والله أكبر، وسبحان الله، والحمد لله، ولا حول ولا قوة إلا بالله العلي العظيم»',c:4,ref:100},
+   {t:'«الله الله ربّي لا أشرك به شيئاً» ٤ مرات',z:'«الله الله ربّي لا أشرك به شيئاً»',c:4,ref:100},
+   {t:'«لا أشرك بربّي أحداً» ٤ مرات',z:'«لا أشرك بربّي أحداً»',c:4,ref:100}]],
+  ['🤲 بقية اليوم',[
+   {t:'الإكثار من الصلاة على محمد وآل محمد',z:'«اللهمّ صلِّ على محمد وآل محمد»',c:100,d:'العدد ١٠٠ للتذكير فقط؛ أكثِر ما استطعت.',ref:100},
+   {t:'الصدقة وإدخال السرور على المؤمنين',ref:101},
+   {t:'دعاء «يا مَن أمر بالعفو والتجاوز»',dua:'afw',ref:101},
+   {t:'دعاء «بالتجلّي الأعظم»',dua:'tajalli',ref:102},
+   {t:'سجدة الشكر',z:'«الحمد لله الذي هداني لمعرفته، وخصّني بولايته، ووفّقني لطاعته، شكراً شكراً»',c:100,ref:103}]]]}
+};
+const STEPC={};
+function stepList(id){const L=[];STEPS[id].g.forEach(([,a])=>a.forEach(x=>L.push(x)));L.forEach((x,j)=>{x.key=`s-${id}-${j}`;if(x.c)STEPC[x.key]={t:x.t,z:x.z||'',g:x.c};});return L;}
+Object.keys(STEPS).forEach(stepList);
+function stepsHTML(id,open=true){
+  const S0=STEPS[id], L=stepList(id), req=L.filter(x=>!x.opt), dn=req.filter(x=>st.done[x.key]).length, nx=req.find(x=>!st.done[x.key]);
+  let j=0,h=`<div class="card steps" id="steps-${id}"><h3>📋 ${S0.t}${bookLink(S0.ref)}</h3><div class="muted">${S0.sub}</div>
+  <div class="bar"><i style="width:${dn/req.length*100}%"></i></div>
+  <div class="muted">أنجزت ${AR(dn)} من ${AR(req.length)} خطوة ${dn===req.length?'— تقبّل الله ✓':''} <a href="#" onclick="stepsReset('${id}');return false" style="float:left">تصفير</a></div>`;
+  for(const [g,a] of S0.g){h+=`<div class="sg">${g}</div><ol class="st" start="${j+1}">`;
+    for(const x of a){j++;const d=!!st.done[x.key], now=x===nx, v=st.cnt[x.key]||0;
+      let det=(x.z?`<div class="zz">${x.z}</div>`:'')+(x.d?`<div class="muted">${x.d}</div>`:'');
+      if(x.dua) det+=`<details><summary>نصّ الدعاء</summary><div class="dua">${DUAS[x.dua].txt}</div></details>`;
+      h+=`<li class="${d?'done':''} ${now?'now':''} ${x.opt?'opt':''}"><div class="row"><input type="checkbox" data-k="${x.key}" ${d?'checked':''}>
+      <div style="flex:1">${now?'<span class="badge r">◀ الآن</span> ':''}<span class="tt">${x.t}</span>${x.opt?' <span class="opt">(بديل)</span>':''}${bookLink(x.ref)}${det}
+      ${x.c?`<div class="zb"><div class="bar"><i style="width:${Math.min(100,v/x.c*100)}%"></i></div><span class="cv">${AR(Math.min(v,x.c))}/${AR(x.c)}</span><button class="btn s go" onclick="fscOpen(0,'${x.key}')">📿 عُدّ</button></div>`:''}</div></div></li>`;}
+    h+=`</ol>`;}
+  return h+`</div>`;
+}
+function stepsReset(id){if(!confirm('تصفير هذه القائمة وعدّاداتها؟'))return;stepList(id).forEach(x=>{delete st.done[x.key];delete st.cnt[x.key];});save();refreshViews();}
+function stepsToday(i,night){const r=[];if(i===15)r.push('umdawud');if(night===27)r.push('mabathN');if(i===27)r.push('mabathD');return r.map(x=>stepsHTML(x)).join('');}
+function refreshViews(){const on=id=>document.getElementById(id).classList.contains('on');
+  if(on('v-today'))renderToday(); if(on('v-big'))renderBig(); if(on('v-day'))renderDay(); if(on('v-daily'))renderDaily(); if(on('v-missed'))renderMissed(); if(on('v-count'))renderCount();}
 
 /* ===== تنبيهات المواقيت ===== */
 function lk(t,v,a){return ` <a href="#" onclick="go('${v}','${a}');return false">${t}</a>`;}
@@ -952,6 +1033,7 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 document.addEventListener('change',e=>{
   if(e.target.matches('input[type=checkbox][data-k]')){
     const k=e.target.dataset.k; if(e.target.checked) st.done[k]=1; else delete st.done[k]; save();
+    if(k.startsWith('s-')){const y=window.scrollY;refreshViews();window.scrollTo(0,y);return;}
     document.querySelectorAll(`input[data-k="${k}"]`).forEach(x=>{x.checked=e.target.checked;x.closest('li').classList.toggle('done',e.target.checked);});
   }
 });
