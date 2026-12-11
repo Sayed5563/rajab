@@ -156,6 +156,10 @@ ul.tasks li{transition:background .25s}
 .zk .bar{height:4px;margin:6px 10px 0 0}
 .zk .zm{padding-right:13px}
 .zk .cnt{flex:0 0 auto;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 30% 30%,#3a8a6f,#17483a);color:#fff;font:inherit;font-weight:bold;font-size:1.45em;line-height:1;box-shadow:0 3px 8px rgba(23,72,58,.3);transition:transform .1s;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.zk .zbtn{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto}
+.zk .fin{border:1px solid var(--green2);background:transparent;color:var(--green);border-radius:999px;font:inherit;font-size:.72em;padding:1px 10px;cursor:pointer;white-space:nowrap;transition:transform .08s}
+.zk .fin:active{transform:scale(.93)}
+.zk .fin.on{border-color:var(--line);color:var(--muted)}
 .zk .cnt small{font-size:.62em;opacity:.8;font-weight:normal}
 .zk .cnt:active{transform:scale(.92)}
 .zk.ok .cnt{background:radial-gradient(circle at 30% 30%,#e3c27a,#b8892f)}
@@ -302,7 +306,7 @@ body.dark .alerts{background:#2e1d1a}
 </section>
 </main>
 <button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="إلى الأعلى">⬆</button>
-<div id="fsc" class="fsc"><div class="fbar"><button onclick="fscClose()">✕ إغلاق</button><span><button onclick="fscAdd(-1)">−١</button><button onclick="fscReset()">تصفير</button></span></div>
+<div id="fsc" class="fsc"><div class="fbar"><button onclick="fscClose()">✕ إغلاق</button><span><button onclick="fscAdd(-1)">−١</button><button onclick="fscReset()">تصفير</button><button id="fFin" onclick="if(F&&F.it.g)zDone(F.n,F.k)">✓ أتممت بالمسبحة</button></span></div>
 <div class="fz" id="fz"><div class="ft" id="fT"></div><div class="fn" id="fN">٠</div><div class="fg" id="fG"></div><div class="fp"><i id="fP"></i></div><div class="fh">اضغط في أي مكان من الشاشة مع كل ذكر</div><div class="fe" id="fE"></div></div></div>
 <div id="pv" class="pv" onclick="if(event.target===this)pvClose()">
   <div class="pvbar"><button onclick="pvClose()">✕ إغلاق</button><span id="pvT"></span><span><button id="pvP" onclick="pvGo(-1)">→ السابقة</button><button id="pvN" onclick="pvGo(1)">التالية ←</button></span></div>
@@ -849,7 +853,8 @@ function dailyCard(n,title){
 function zkHTML(n,x){const v=st.cnt[dKey(n,x.k)]||0,ok=v>=x.g;
   return `<div class="zk ${ok?'ok':''}"><div class="zl"><div class="zz">${x.zs||x.z}</div>
   <div class="zm">${ok?'✓ ':''}${x.t}${bookLink(x.ref)}${x.e?' — '+x.e:''}</div><div class="bar"><i style="width:${Math.min(100,v/x.g*100)}%"></i></div></div>
-  <button class="cnt" onclick="fscOpen(${n},'${x.k}')" aria-label="عُدّ">${ok?'✓':AR(Math.min(v,x.g))}<small>${ok?'تمّ':'/ '+AR(x.g)}</small></button></div>`;}
+  <div class="zbtn"><button class="cnt" onclick="fscOpen(${n},'${x.k}')" aria-label="عُدّ">${ok?'✓':AR(Math.min(v,x.g))}<small>${ok?'تمّ':'/ '+AR(x.g)}</small></button>
+  <button class="fin ${ok?'on':''}" onclick="zDone(${n},'${x.k}')">${ok?'↺ تراجع':'✓ أتممت'}</button></div></div>`;}
 function autoTick(n){const c=k=>(st.cnt[dKey(n,k)]||0)>=dailyZ(n).find(x=>x.k===k).g;
   const iI=COMMON.findIndex(x=>x.t.startsWith('الاستغفار ٧٠')), iS=COMMON.findIndex(x=>x.t.startsWith('حصّة اليوم'));
   const set=(i,v)=>{if(i<0)return;const k=`c${n}-${i}`; if(v)st.done[k]=1; else delete st.done[k];};
@@ -895,13 +900,20 @@ function fscShow(){const it=F.it,v=st.cnt[fKey()]||0;
   document.getElementById('fG').textContent=it.g?`من ${AR(it.g)}`:`الدورة: ${AR(v%33)} / ٣٣`;
   document.getElementById('fP').style.width=(it.g?Math.min(100,v/it.g*100):(v%33)/33*100)+'%';
   const done=it.g&&v>=it.g; const o=document.getElementById('fsc'); o.classList.toggle('done',!!done);
+  const fb=document.getElementById('fFin'); fb.style.display=it.g?'':'none'; fb.textContent=done?'↺ تراجع':'✓ أتممت بالمسبحة';
   document.getElementById('fE').innerHTML=done?`✓ أتممت العدد — تقبّل الله${it.e?'<br>'+it.e:''}`:'';}
-function fscAdd(d){if(!F)return;const key=fKey(),it=F.it,v0=st.cnt[key]||0,v=Math.max(0,v0+d);
-  if(v===v0)return; st.cnt[key]=v;
+function setCnt(n,k,v){const it=fItem(n,k),key=n?dKey(n,k):k,v0=st.cnt[key]||0;v=Math.max(0,v);
+  if(v===v0)return v0; st.cnt[key]=v;
   if(it.m) st.cnt[it.m]=Math.max(0,(st.cnt[it.m]||0)+(v-v0));
-  if(F.n) autoTick(F.n);
+  if(n) autoTick(n);
   if(STEPC[key]){ if(v>=it.g) st.done[key]=1; else delete st.done[key]; }
-  save(); const o=document.getElementById('fsc');
+  save(); return v0;}
+/* زر «أتممت»: لمن عدّ بالمسبحة — يسجّل العدد كاملاً بضغطة واحدة، والضغط ثانيةً يتراجع */
+function zDone(n,k){const it=fItem(n,k),key=n?dKey(n,k):k,v=st.cnt[key]||0;
+  if(v>=it.g){ if(!confirm('إلغاء علامة الإتمام وإرجاع العدد إلى الصفر؟'))return; setCnt(n,k,0);} else {setCnt(n,k,it.g);vib([60,40,120]);}
+  const y=window.scrollY; if(F) fscShow(); else refreshViews(); window.scrollTo(0,y);}
+function fscAdd(d){if(!F)return;const key=fKey(),it=F.it,v0=st.cnt[key]||0,v=Math.max(0,v0+d);
+  if(v===v0)return; setCnt(F.n,F.k,v); const o=document.getElementById('fsc');
   if(d>0){ if(it.g&&v===it.g){vib([120,70,120,70,250]);} else if(v%33===0){vib(60);} else vib(12);
     if((it.g&&v===it.g)||v%33===0){o.classList.remove('pulse');void o.offsetWidth;o.classList.add('pulse');} }
   fscShow();}
@@ -979,7 +991,7 @@ function stepsHTML(id,open=true){
       if(x.dua) det+=`<details><summary>نصّ الدعاء</summary><div class="dua">${DUAS[x.dua].txt}</div></details>`;
       h+=`<li class="${d?'done':''} ${now?'now':''} ${x.opt?'opt':''}"><div class="row"><input type="checkbox" data-k="${x.key}" ${d?'checked':''}>
       <div style="flex:1">${now?'<span class="badge r">◀ الآن</span> ':''}<span class="tt">${x.t}</span>${x.opt?' <span class="opt">(بديل)</span>':''}${bookLink(x.ref)}${det}
-      ${x.c?`<div class="zb"><div class="bar"><i style="width:${Math.min(100,v/x.c*100)}%"></i></div><span class="cv">${AR(Math.min(v,x.c))}/${AR(x.c)}</span><button class="btn s go" onclick="fscOpen(0,'${x.key}')">📿 عُدّ</button></div>`:''}</div></div></li>`;}
+      ${x.c?`<div class="zb"><div class="bar"><i style="width:${Math.min(100,v/x.c*100)}%"></i></div><span class="cv">${AR(Math.min(v,x.c))}/${AR(x.c)}</span><button class="btn s go" onclick="fscOpen(0,'${x.key}')">📿 عُدّ</button><button class="btn o s" onclick="zDone(0,'${x.key}')">${v>=x.c?'↺':'✓ أتممت'}</button></div>`:''}</div></div></li>`;}
     h+=`</ol>`;}
   return h+`</div>`;
 }
