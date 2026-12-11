@@ -156,6 +156,15 @@ ul.tasks li{transition:background .25s}
 .zk .bar{height:4px;margin:6px 10px 0 0}
 .zk .zm{padding-right:13px}
 .zk .cnt{flex:0 0 auto;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 30% 30%,#3a8a6f,#17483a);color:#fff;font:inherit;font-weight:bold;font-size:1.45em;line-height:1;box-shadow:0 3px 8px rgba(23,72,58,.3);transition:transform .1s;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fast{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 2px;padding:10px 14px;border:2px dashed var(--gold);border-radius:14px;background:#fffaf0;color:var(--ink);font:inherit;text-align:right;cursor:pointer;transition:transform .1s,background .25s}
+.fast:active{transform:scale(.98)}
+.fast .fi{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold-soft);font-size:1.3em}
+.fast b{display:block;font-size:1.02em;color:#7a5a17}
+.fast small{color:var(--muted);font-size:.8em}
+.fast.on{border:2px solid var(--green2);background:var(--done)}
+.fast.on .fi{background:var(--green);color:#fff}
+.fast.on b{color:var(--green)}
+body.dark .fast{background:#2e2818}body.dark .fast.on{background:var(--done)}body.dark .fast b{color:#e3c27a}body.dark .fast.on b{color:var(--green)}
 .zk .zbtn{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto}
 .zk .fin{border:1px solid var(--green2);background:transparent;color:var(--green);border-radius:999px;font:inherit;font-size:.72em;padding:1px 10px;cursor:pointer;white-space:nowrap;transition:transform .08s}
 .zk .fin:active{transform:scale(.93)}
@@ -693,6 +702,13 @@ function keysOf(n){
 function progress(n){const k=keysOf(n);return {t:k.length,d:k.filter(x=>st.done[x]).length};}
 
 /* ===================== VIEWS ===================== */
+function fastBtn(n){const k=`c${n}-0`,on=!!st.done[k];
+  let c=0;for(let d=1;d<=Math.min(30,n);d++) if(st.done[`c${d}-0`]) c++;
+  return `<button class="fast ${on?'on':''}" onclick="toggleFast(${n})"><span class="fi">${on?'✓':'🌙'}</span><span><b>${on?'صائم اليوم — تقبّل الله':'اضغط هنا إن كنت صائماً اليوم'}</b>
+  <small>${c===0?'لم تسجّل صوماً بعد':c===1?'صمت يوماً واحداً هذا الشهر':c===2?'صمت يومين هذا الشهر':'صمت '+AR(c)+(c<=10?' أيام':' يوماً')+' هذا الشهر'}${on?' · ثوابه في بطاقة النهار أدناه':''}</small></span></button>
+  ${on?'':`<div class="muted" style="margin-top:4px">لم تستطع الصوم؟ تصدّق برغيف، أو سبّح «تسبيح بدل الصوم» ١٠٠ مرة (في أذكار اليوم) ${bookLink(22)}</div>`}`;}
+function toggleFast(n){const k=`c${n}-0`; if(st.done[k]) delete st.done[k]; else {st.done[k]=1;vib([50,40,90]);} save();
+  const y=window.scrollY; renderToday(); window.scrollTo(0,y);}
 function renderToday(){
   const i = todayIndex(); const el=document.getElementById('v-today');
   let h='';
@@ -708,6 +724,7 @@ function renderToday(){
     const pr=progress(i), pc=Math.round(pr.d/pr.t*100), eve=new Date().getHours()>=17;
     h=`<div class="card hero"><div class="big">اليوم ${AR(i)} من رجب</div><div>${fmt(dateOf(i))}</div>
     <div class="bar"><i style="width:${pc}%"></i></div><div class="muted">أنجزت ${AR(pr.d)} من ${AR(pr.t)} من أعمال اليوم</div>
+    ${fastBtn(i)}
     <div class="jump"><a href="#" onclick="document.getElementById('tday').scrollIntoView({behavior:'smooth'});return false">☀️ النهار</a><a href="#" onclick="document.getElementById('tnight').scrollIntoView({behavior:'smooth'});return false">🌙 الليلة القادمة</a><a href="#" onclick="document.getElementById('tcommon').scrollIntoView({behavior:'smooth'});return false">🔁 أعمال كل يوم</a></div></div>`;
     const dayH=`<div id="tday"></div>`+dayBlock(i), comH=`<div id="tcommon"></div>`+commonBlock(i,true);
     const nightH = i<30 ? `<h2 id="tnight">🌙 الليلة القادمة (من مغرب اليوم)</h2>`+nightBlock(i+1) : `<div id="tnight" class="note">قد تكون الليلة أول شعبان — استهلّ الهلال.</div>`;
