@@ -58,7 +58,7 @@ li.done{background:var(--done);border-radius:8px}
 details{margin-top:2px}
 details summary{cursor:pointer;color:var(--green2);font-size:.85em;list-style:none}
 details summary::before{content:"◂ ";}
-details[open] summary::before{content:"▾ ";}
+details[open]>summary::before{content:"▾ ";}
 .det{font-size:.95em;background:#faf6ec;border-radius:8px;padding:8px 12px;margin-top:6px}
 .ref{font-size:.75em;color:var(--muted)}
 .opt{font-size:.75em;color:var(--muted);font-weight:normal}
@@ -124,15 +124,48 @@ body.dark .cell.today{background:#25301f}
 body.dark .btn{background:#2f7a61;border-color:#2f7a61}
 body.dark .btn.o{background:transparent;color:#7fc8a9;border-color:#7fc8a9}
 body.dark input[type=date]{background:#1a2420;color:var(--ink)}
-@media print{.tools,.pv,.fsc{display:none!important}}
+@media print{.totop,.htools,.pv,.fsc{display:none!important}}
+/* ---- polish ---- */
+header.top{position:relative;padding:14px 16px 12px}
+header.top h1{font-size:1.35em}
+header.top p{font-size:.8em;opacity:.8}
+.htools{position:absolute;left:10px;top:10px;display:flex;gap:4px}
+.htools button{width:32px;height:32px;border-radius:50%;border:0;background:#ffffff22;color:#fff;font:inherit;font-size:13px;line-height:1;cursor:pointer}
+.htools button:active{background:#ffffff44}
+@media(max-width:520px){header.top h1{font-size:1.15em;padding-left:100px;text-align:right}header.top p{text-align:right;padding-left:100px}}
+.totop{position:fixed;left:12px;bottom:14px;z-index:30;width:42px;height:42px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:16px;box-shadow:0 4px 12px rgba(0,0,0,.2);cursor:pointer;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .25s,transform .25s}
+.totop.on{opacity:.9;transform:none;pointer-events:auto}
+nav.tabs{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+nav.tabs button{transition:background .2s,color .2s}
+section.view.on{animation:vin .22s ease-out}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{transition:box-shadow .2s}
+.btn{transition:transform .08s,background .2s,opacity .2s;-webkit-tap-highlight-color:transparent}
+.btn:active,.jump a:active,.toc a:active{transform:scale(.95)}
+.btn:disabled{opacity:.4;cursor:default}
+ul.tasks li{transition:background .25s}
+.row input[type=checkbox]{transition:transform .15s}
+.row input[type=checkbox]:active{transform:scale(.85)}
+.card .card{border:0;box-shadow:none;padding:4px 0;margin:6px 0;background:transparent}
+.card .card h3{margin-top:4px}
+/* compact dhikr rows */
+.zk{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card)}
+.zk .zl{flex:1;min-width:0}
+.zk .zz{margin:0 0 2px;font-size:1.02em;line-height:1.85;font-weight:600;background:transparent;border-right:3px solid var(--gold);padding:0 10px;color:var(--ink)}
+.zk .zm{font-size:.8em;color:var(--muted);line-height:1.6}
+.zk .bar{height:4px;margin:6px 10px 0 0}
+.zk .zm{padding-right:13px}
+.zk .cnt{flex:0 0 auto;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 30% 30%,#3a8a6f,#17483a);color:#fff;font:inherit;font-weight:bold;font-size:1.45em;line-height:1;box-shadow:0 3px 8px rgba(23,72,58,.3);transition:transform .1s;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.zk .cnt small{font-size:.62em;opacity:.8;font-weight:normal}
+.zk .cnt:active{transform:scale(.92)}
+.zk.ok .cnt{background:radial-gradient(circle at 30% 30%,#e3c27a,#b8892f)}
+.zk.ok .zz{opacity:.7}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 a.bk{color:var(--green2);text-decoration:none;background:#eef6f1;border-radius:999px;padding:0 8px;white-space:nowrap}
 body.dark a.bk{background:#1c2f27}
-.zk{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:var(--card)}
 .zk.ok{background:var(--done)}
 .zk .zt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:bold}
 .zk .zt .cv{color:var(--green);white-space:nowrap;font-size:1.05em}
-.zk .zz{font-size:1.08em;line-height:2;background:#fffaf0;border-right:3px solid var(--gold);border-radius:6px;padding:4px 10px;margin:6px 0;color:#3d3423}
-body.dark .zk .zz{background:#1f2a25;color:var(--ink)}
 .zk .zb{display:flex;align-items:center;gap:8px}
 .zk .zb .bar{flex:1;margin:0}
 .zk .go{font-size:1em;padding:6px 18px}
@@ -179,8 +212,9 @@ body.dark .alerts{background:#2e1d1a}
 </head>
 <body>
 <header class="top">
+  <div class="htools"><button onclick="fsz(-1)" aria-label="تصغير الخط">أ−</button><button onclick="fsz(1)" aria-label="تكبير الخط">أ+</button><button onclick="dark()" aria-label="الوضع الليلي">🌓</button></div>
   <h1>🌙 أعمال شهر رجب الأصبّ</h1>
-  <p>١٤٤٨ هـ · جدول يومي منظّم — مأخوذ من كتاب «مناهل الرجاء – أعمال شهر رجب»</p>
+  <p>١٤٤٨ هـ · من كتاب «مناهل الرجاء»</p>
 </header>
 
 <nav class="tabs" id="tabs">
@@ -263,16 +297,11 @@ body.dark .alerts{background:#2e1d1a}
     <button class="btn o" id="imp">لصق تقدّم محفوظ</button>
     <button class="btn o" id="reset" style="border-color:var(--red);color:var(--red)">مسح كل العلامات</button>
     <div id="msgBox" class="warn" style="display:none;margin-top:10px"></div>
-    <p class="muted">أزرار أسفل يسار الشاشة: تكبير/تصغير الخط، والوضع الليلي، والعودة للأعلى. الموقع يعمل بلا إنترنت بعد فتحه أول مرة: افتحه من الهاتف أو الحاسوب بأي متصفح. يمكنك «إضافته إلى الشاشة الرئيسية» من قائمة المتصفح.</p>
+    <p class="muted">أزرار أعلى يسار الصفحة: تكبير/تصغير الخط والوضع الليلي، وزر «⬆» للعودة للأعلى يظهر عند النزول. الموقع يعمل بلا إنترنت بعد فتحه أول مرة: افتحه من الهاتف أو الحاسوب بأي متصفح. يمكنك «إضافته إلى الشاشة الرئيسية» من قائمة المتصفح.</p>
   </div>
 </section>
 </main>
-<div class="tools">
-  <button onclick="fsz(-1)" title="تصغير الخط" aria-label="تصغير الخط">أ−</button>
-  <button onclick="fsz(1)" title="تكبير الخط" aria-label="تكبير الخط">أ+</button>
-  <button onclick="dark()" title="الوضع الليلي" aria-label="الوضع الليلي">🌓</button>
-  <button onclick="window.scrollTo(0,0)" title="إلى الأعلى" aria-label="إلى الأعلى">⬆</button>
-</div>
+<button class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="إلى الأعلى">⬆</button>
 <div id="fsc" class="fsc"><div class="fbar"><button onclick="fscClose()">✕ إغلاق</button><span><button onclick="fscAdd(-1)">−١</button><button onclick="fscReset()">تصفير</button></span></div>
 <div class="fz" id="fz"><div class="ft" id="fT"></div><div class="fn" id="fN">٠</div><div class="fg" id="fG"></div><div class="fp"><i id="fP"></i></div><div class="fh">اضغط في أي مكان من الشاشة مع كل ذكر</div><div class="fe" id="fE"></div></div></div>
 <div id="pv" class="pv" onclick="if(event.target===this)pvClose()">
@@ -675,7 +704,7 @@ function renderToday(){
     const pr=progress(i), pc=Math.round(pr.d/pr.t*100), eve=new Date().getHours()>=17;
     h=`<div class="card hero"><div class="big">اليوم ${AR(i)} من رجب</div><div>${fmt(dateOf(i))}</div>
     <div class="bar"><i style="width:${pc}%"></i></div><div class="muted">أنجزت ${AR(pr.d)} من ${AR(pr.t)} من أعمال اليوم</div>
-    <div class="jump"><a href="#" onclick="document.getElementById('tday').scrollIntoView();return false">☀️ النهار</a><a href="#" onclick="document.getElementById('tnight').scrollIntoView();return false">🌙 الليلة القادمة</a><a href="#" onclick="document.getElementById('tcommon').scrollIntoView();return false">🔁 أعمال كل يوم</a></div></div>`;
+    <div class="jump"><a href="#" onclick="document.getElementById('tday').scrollIntoView({behavior:'smooth'});return false">☀️ النهار</a><a href="#" onclick="document.getElementById('tnight').scrollIntoView({behavior:'smooth'});return false">🌙 الليلة القادمة</a><a href="#" onclick="document.getElementById('tcommon').scrollIntoView({behavior:'smooth'});return false">🔁 أعمال كل يوم</a></div></div>`;
     const dayH=`<div id="tday"></div>`+dayBlock(i), comH=`<div id="tcommon"></div>`+commonBlock(i,true);
     const nightH = i<30 ? `<h2 id="tnight">🌙 الليلة القادمة (من مغرب اليوم)</h2>`+nightBlock(i+1) : `<div id="tnight" class="note">قد تكون الليلة أول شعبان — استهلّ الهلال.</div>`;
     h += alertsCard(i) + stepsToday(i,i+1);
@@ -804,8 +833,8 @@ function dailyZ(n){
    {k:'i70b',t:'الاستغفار ٧٠ عصراً / مساءً',z:'«أستغفر الله وأتوب إليه»',g:70,ref:19,e:'ثم ارفع يديك وقل: «اللهمّ اغفر لي وتُب عليّ»'},
    {k:'is',t:'حصّة اليوم من استغفار الألف',z:'«أستغفر الله ذا الجلال والإكرام من جميع الذنوب والآثام»',g:34,m:'istighfar',ref:19},
    {k:'th',t:'حصّة اليوم من تهليل الألف',z:'«لا إله إلا الله»',g:34,m:'tahlil',ref:19},
-   {k:'tw',t:'حصّة اليوم من «قل هو الله أحد»',z:SURA,g:34,m:'tawhid',ref:19}];
-  if(isFri(n)) L.push({k:'f100',t:'«قل هو الله أحد» ١٠٠ مرة — يوم الجمعة',z:SURA,g:100,m:'tawhid',ref:37,e:'«كان له نور يوم القيامة يسعى به إلى الجنة»'});
+   {k:'tw',t:'حصّة اليوم من «قل هو الله أحد»',z:SURA,zs:'«قُلْ هُوَ اللَّهُ أَحَدٌ…» — السورة كاملة',g:34,m:'tawhid',ref:19}];
+  if(isFri(n)) L.push({k:'f100',t:'«قل هو الله أحد» ١٠٠ مرة — يوم الجمعة',z:SURA,zs:'«قُلْ هُوَ اللَّهُ أَحَدٌ…» — السورة كاملة',g:100,m:'tawhid',ref:37,e:'«كان له نور يوم القيامة يسعى به إلى الجنة»'});
   L.push({k:'tb',t:'تسبيح بدل الصوم <span class="opt">(لمن لم يستطع الصوم)</span>',z:TASB,g:100,ref:22});
   return L;
 }
@@ -814,13 +843,13 @@ function zDay(){const i=todayIndex();return Math.max(1,Math.min(30,i<1?1:i));}
 function dailyCard(n,title){
   const L=dailyZ(n); const okc=L.filter(x=>(st.cnt[dKey(n,x.k)]||0)>=x.g).length;
   return `<div class="card"><h3>📿 ${title||'أذكار اليوم'} <span class="badge g">أكملت ${AR(okc)} من ${AR(L.length)}</span></h3>
-  <div class="muted">اقرأ الذكر المكتوب، ثم اضغط «📿 عُدّ» وانقر على الشاشة مع كل مرة. يبدأ العدّ من الصفر كل يوم.</div>
+  <div class="muted">اضغط الدائرة الخضراء لتعدّ بملء الشاشة. يبدأ العدّ من الصفر كل يوم.</div>
   ${L.map(zkHTML.bind(null,n)).join('')}</div>`;
 }
 function zkHTML(n,x){const v=st.cnt[dKey(n,x.k)]||0,ok=v>=x.g;
-  return `<div class="zk ${ok?'ok':''}"><div class="zt"><span>${ok?'✓ ':''}${x.t}${bookLink(x.ref)}</span><span class="cv">${AR(Math.min(v,x.g))} / ${AR(x.g)}</span></div>
-  <div class="zz">${x.z}</div>${x.e?`<div class="muted">${x.e}</div>`:''}
-  <div class="zb"><div class="bar"><i style="width:${Math.min(100,v/x.g*100)}%"></i></div><button class="btn go" onclick="fscOpen(${n},'${x.k}')">${ok?'✓ تمّ':'📿 عُدّ'}</button></div></div>`;}
+  return `<div class="zk ${ok?'ok':''}"><div class="zl"><div class="zz">${x.zs||x.z}</div>
+  <div class="zm">${ok?'✓ ':''}${x.t}${bookLink(x.ref)}${x.e?' — '+x.e:''}</div><div class="bar"><i style="width:${Math.min(100,v/x.g*100)}%"></i></div></div>
+  <button class="cnt" onclick="fscOpen(${n},'${x.k}')" aria-label="عُدّ">${ok?'✓':AR(Math.min(v,x.g))}<small>${ok?'تمّ':'/ '+AR(x.g)}</small></button></div>`;}
 function autoTick(n){const c=k=>(st.cnt[dKey(n,k)]||0)>=dailyZ(n).find(x=>x.k===k).g;
   const iI=COMMON.findIndex(x=>x.t.startsWith('الاستغفار ٧٠')), iS=COMMON.findIndex(x=>x.t.startsWith('حصّة اليوم'));
   const set=(i,v)=>{if(i<0)return;const k=`c${n}-${i}`; if(v)st.done[k]=1; else delete st.done[k];};
@@ -1027,6 +1056,7 @@ function show(v){
   if(v==='month')renderMonth(); if(v==='today')renderToday(); if(v==='count')renderCount(); if(v==='missed')renderMissed();
   if(v==='day')renderDay(); if(v==='pages')renderPages(); if(v==='daily')renderDaily();
   window.scrollTo(0,0);
+  const ab=document.querySelector('#tabs button.on'); if(ab) ab.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
 }
 function go(v,anchor){show(v);setTimeout(()=>{const el=document.getElementById(v+'-'+anchor);if(!el)return;const d=el.querySelector('details');if(d)d.open=true;el.scrollIntoView({block:'start'});},30);}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.dataset.v==='day'){const i=todayIndex();curDay=Math.max(1,Math.min(30,i||1));}show(b.dataset.v);}});
@@ -1073,6 +1103,7 @@ document.addEventListener('keydown',e=>{if(!document.getElementById('pv').classL
 function applyPrefs(){document.body.style.fontSize=(18*st.fs)+'px';document.body.classList.toggle('dark',!!st.dark);}
 function fsz(d){st.fs=Math.max(.8,Math.min(1.6,Math.round((st.fs+d*.1)*10)/10));save();applyPrefs();}
 function dark(){st.dark=!st.dark;save();applyPrefs();}
+window.addEventListener('scroll',()=>{document.getElementById('totop').classList.toggle('on',window.scrollY>500);},{passive:true});
 function renderAll(){applyPrefs();if(document.getElementById('v-missed').classList.contains('on'))renderMissed();renderToday();renderMonth();renderDaily();renderDuas();renderBig();renderPages();renderCount();}
 renderAll();
 if('serviceWorker' in navigator && location.protocol==='https:' && window.self===window.top) navigator.serviceWorker.register('sw.js').catch(()=>{});
