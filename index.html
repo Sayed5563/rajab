@@ -125,6 +125,17 @@ body.dark .btn{background:#2f7a61;border-color:#2f7a61}
 body.dark .btn.o{background:transparent;color:#7fc8a9;border-color:#7fc8a9}
 body.dark input[type=date]{background:#1a2420;color:var(--ink)}
 @media print{.tools,.pv,.fsc{display:none!important}}
+a.bk{color:var(--green2);text-decoration:none;background:#eef6f1;border-radius:999px;padding:0 8px;white-space:nowrap}
+body.dark a.bk{background:#1c2f27}
+.zk{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:var(--card)}
+.zk.ok{background:var(--done)}
+.zk .zt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:bold}
+.zk .zt .cv{color:var(--green);white-space:nowrap;font-size:1.05em}
+.zk .zz{font-size:1.08em;line-height:2;background:#fffaf0;border-right:3px solid var(--gold);border-radius:6px;padding:4px 10px;margin:6px 0;color:#3d3423}
+body.dark .zk .zz{background:#1f2a25;color:var(--ink)}
+.zk .zb{display:flex;align-items:center;gap:8px}
+.zk .zb .bar{flex:1;margin:0}
+.zk .go{font-size:1em;padding:6px 18px}
 .alerts{border-right:6px solid #c0392b;background:#fdf1ee}
 .alerts ul{margin:4px 0;padding:0;list-style:none}
 .alerts li{padding:5px 0;border-bottom:1px dashed #ecd0c9;font-size:.93em}
@@ -169,7 +180,7 @@ body.dark .alerts{background:#2e1d1a}
   <button data-v="daily">🔁 أعمال كل يوم</button>
   <button data-v="duas">🤲 الأدعية</button>
   <button data-v="big">⭐ الأعمال الكبرى</button>
-  <button data-v="pages">📄 صور الكتيّب</button>
+  <button data-v="pages">📖 الكتاب</button>
   <button data-v="count">📿 العدّادات</button>
   <button data-v="missed">⏪ ما فاتني</button>
   <button data-v="help">⚙️ الإعدادات</button>
@@ -476,7 +487,11 @@ const PAGES = [
  ['الأعمال العامة',[[6,'الصوم'],[7,'صلاة كل ليلة (الستون ركعة)'],[8,'دعاء يا مَن أرجوه'],[9,'دعاء يا مَن يملك حوائج السائلين'],[10,'دعاء خاب الوافدون'],[11,'دعاء صبر الشاكرين'],[12,'الاستغفار — الصيغة الأولى'],[13,'الاستغفار — الصيغة الثانية'],[14,'الاستغفار — الصيغة الثالثة'],[15,'التهليل'],[16,'قراءة سورة التوحيد'],[17,'صلاة يوم الجمعة'],[18,'سور القرآن كل يوم وليلة']]],
  ['الأعمال الخاصة',[[20,'ليلة الرغائب'],[21,'أعمال الليلة ١٣ ودعاؤها'],[22,'دعاء آخر في الليلة ١٣'],[23,'زيارة أمين الله (١)'],[24,'زيارة أمين الله (٢)'],[25,'ليلة النصف (١)'],[26,'ليلة النصف (٢)'],[27,'يوم النصف'],[28,'دعاء أم داود (١)'],[29,'دعاء أم داود (٢)'],[30,'دعاء أم داود (٣)'],[31,'دعاء أم داود (٤)'],[32,'دعاء أم داود (٥)'],[33,'ليلة المبعث'],[34,'يوم المبعث'],[35,'خاتمة']]]
 ];
-const imgSrc = n => `img/p-${String(n).padStart(2,'0')}.jpg`;
+const imgSrc = n => typeof n==='string' ? `img/m-${n.slice(1).padStart(3,'0')}.jpg` : `img/p-${String(n).padStart(2,'0')}.jpg`;
+/* صفحات كتاب «مناهل الرجاء» ص ٤–١١١ */
+const BOOK = Array.from({length:108},(_,j)=>'m'+(j+4));
+function pvBook(p){pv(BOOK,Math.max(0,Math.min(107,p-4)));}
+const bookLink = p => p?` <a href="#" class="ref bk" onclick="pvBook(${p});return false">📖 ص ${AR(p)}</a>`:'';
 const imgBtn = (pages,label='📄 صورة الصفحة من الكتيّب') => pages&&pages.length?`<button class="btn o s pgbtn" onclick='pv(${JSON.stringify(pages)},0)'>${label}${pages.length>1?' ('+AR(pages.length)+' صفحات)':''}</button>`:'';
 
 /* ثواب صوم كل يوم */
@@ -587,7 +602,7 @@ function taskHTML(it,key){
   if(it.big) det += `<p><a href="#" onclick="go('big','${it.big}');return false">← افتح الطريقة كاملة</a></p>`;
   const im = it.img || (it.dua&&IMG[it.dua]) || (TIMG.find(([s])=>it.t.startsWith(s))||[])[1];
   if(im) det += imgBtn(im);
-  const ref = it.ref?` <span class="ref">ص ${AR(it.ref)}</span>`:'';
+  const ref = bookLink(it.ref);
   const core = it.core?' <span class="badge r">أساسي</span>':'';
   return `<li class="${done?'done':''}"><div class="row"><input type="checkbox" data-k="${key}" ${done?'checked':''}>
   <div style="flex:1"><span class="tt">${it.t}</span>${core}${ref}
@@ -620,7 +635,8 @@ function dayBlock(n){
 }
 function commonBlock(n,open){
   return `<div class="card"><details ${open?'open':''}><summary style="font-size:1em;color:var(--green);font-weight:bold">🔁 أعمال كل يوم — قائمة يوم ${AR(n)} (${AR(progress(n).d)}/${AR(progress(n).t)})</summary>
-  ${list(COMMON,'c'+n)}</details></div>`;
+  ${dailyCard(n,'أذكار اليوم — للعدّ')}
+  <b>✓ قائمة أعمال اليوم:</b>${list(COMMON,'c'+n)}</details></div>`;
 }
 function keysOf(n){
   const k=[]; (NIGHTS[n]?.items||[]).forEach((_,i)=>k.push(`n${n}-${i}`));
@@ -652,8 +668,7 @@ function renderToday(){
     const dayH=`<div id="tday"></div>`+dayBlock(i), comH=`<div id="tcommon"></div>`+commonBlock(i,true);
     const nightH = i<30 ? `<h2 id="tnight">🌙 الليلة القادمة (من مغرب اليوم)</h2>`+nightBlock(i+1) : `<div id="tnight" class="note">قد تكون الليلة أول شعبان — استهلّ الهلال.</div>`;
     h += alertsCard(i);
-    const zH=dailyCard(i);
-    h += eve ? `<div class="note">حلّ المساء: عرضنا أعمال الليلة أولاً.</div>`+nightH+dayH+zH+comH : dayH+zH+comH+nightH;
+    h += eve ? `<div class="note">حلّ المساء: عرضنا أعمال الليلة أولاً.</div>`+nightH+dayH+comH : dayH+comH+nightH;
     if(i>1){const m=itemsOf(i-1).filter(([,k])=>!st.done[k]).length; if(m) h += `<div class="note">⏪ فاتك أمس ${AR(m)} عمل — <a href="#" onclick="show('missed');return false">افتح «ما فاتني»</a></div>`;}
   } else {
     h=`<div class="card hero"><div class="big">انقضى شهر رجب</div><p>تقبّل الله أعمالكم. يمكنك مراجعة الشهر من «جدول الشهر».</p></div>`;
@@ -683,10 +698,14 @@ function renderDay(){
   ${nightBlock(n)}${dayBlock(n)}${commonBlock(n,true)}`;
 }
 function renderDaily(){
-  document.getElementById('v-daily').innerHTML=`<h2>أعمال تتكرّر كل يوم من رجب</h2>
-  <p class="muted">هذه القائمة مرجع فقط؛ للتأشير على ما أنجزته استعمل قائمة كل يوم في «📍 اليوم» أو «📖 تفاصيل يوم».</p>
+  const zn=zDay();
+  document.getElementById('v-daily').innerHTML=`<h2>أعمال كل يوم — اليوم ${AR(zn)} (${fmt(dateOf(zn))})</h2>
+  <p class="muted">العدّادات والقائمة هنا لليوم الحالي، وكل ما تضعه هنا يظهر في «📍 اليوم» أيضاً. اضغط «📖 ص» لترى صفحة الكتاب.</p>
+  ${dailyCard(zn,'أذكار اليوم')}
+  <div class="card"><h3>✓ قائمة أعمال اليوم</h3>${list(COMMON,'c'+zn)}</div>
+  <h2>جدول مختصر للأعمال اليومية</h2>
   <div class="card"><table class="t"><tr><th>العمل</th><th>المقدار</th><th></th></tr>
-  ${COMMON.map(c=>`<tr><td><b>${c.t}</b>${c.core?' <span class="badge r">أساسي</span>':''}</td><td class="muted">${c.d||(c.dua?DUAS[c.dua].w:'')}</td><td class="ref">${c.ref?'ص '+AR(c.ref):''}</td></tr>`).join('')}
+  ${COMMON.map(c=>`<tr><td><b>${c.t}</b>${c.core?' <span class="badge r">أساسي</span>':''}</td><td class="muted">${c.d||(c.dua?DUAS[c.dua].w:'')}</td><td>${bookLink(c.ref)}</td></tr>`).join('')}
   </table></div>
   <h2>أعمال على مدى الشهر كلّه</h2>
   <div class="card"><ul>
@@ -701,7 +720,7 @@ function renderDaily(){
   </ul><a href="#" onclick="show('count');return false" class="btn">📿 افتح العدّادات</a></div>`;
 }
 function renderDuas(){
-  const refT=d=>d.ref?` <span class="ref">ص ${AR(d.ref)}</span>`:'';
+  const refT=d=>bookLink(d.ref);
   const shortK=Object.keys(DUAS).filter(k=>!LDUA_KEYS.includes(k));
   let h=`<h2>الأدعية والزيارات</h2>
   <div class="card toc"><b>أدعية قصيرة:</b><br>${shortK.map(k=>`<a href="#duas-${k}">${DUAS[k].t}</a>`).join('')}
@@ -711,14 +730,14 @@ function renderDuas(){
   for(const k of shortK){const d=DUAS[k]; h+=`<div class="card" id="duas-${k}"><h3>${d.t}${refT(d)}</h3><div class="muted">${d.w}</div>${imgBtn(IMG[k])}<div class="dua">${d.txt}</div></div>`;}
   h+=`<h2>الأدعية والزيارات الطويلة</h2><p class="muted">اضغط على العنوان لفتح النص.</p>`;
   for(const k of LDUA_KEYS){const d=DUAS[k]; h+=`<div class="card" id="duas-${k}"><details><summary style="font-size:1.05em;font-weight:bold;color:var(--green)">${d.t}${refT(d)}</summary><div class="muted">${d.w}</div>${imgBtn(IMG[k])}<div class="dua">${d.txt}</div></details></div>`;}
-  h+=`<h2>نصوص لم تُدرج</h2><div class="card"><p class="muted">لم تكن نصوص هذه بين يديّ بصيغة مقروءة موثوقة، فارجع إليها في الكتاب أو «مفاتيح الجنان»:</p><ul>${LONG.map(([t,p])=>`<li>${t} — <span class="ref">ص ${AR(p)}</span></li>`).join('')}</ul></div>`;
+  h+=`<h2>نصوص أخرى — اقرأها من صفحات الكتاب</h2><div class="card"><p class="muted">اضغط على الدعاء لتفتح صفحته المصوّرة من الكتاب:</p><ul>${LONG.map(([t,p])=>`<li><a href="#" onclick="pvBook(${p});return false">${t}</a>${bookLink(p)}</li>`).join('')}</ul></div>`;
   document.getElementById('v-duas').innerHTML=h;
 }
 function renderBig(){
   document.getElementById('v-big').innerHTML=`<h2>الأعمال الكبرى</h2>
   <div class="card toc"><a href="#big-raghaib">ليلة الرغائب</a><a href="#big-bid">الليالي والأيام البيض</a><a href="#big-umdawud">عمل أم داود</a><a href="#big-salman">صلاة سلمان</a><a href="#big-mabath">ليلة ويوم المبعث</a><a href="#big-friday">الجمعة في رجب</a></div>
 
-  <div class="card" id="big-raghaib"><h3>ليلة الرغائب <span class="ref">ص ٣٢</span></h3>
+  <div class="card" id="big-raghaib"><h3>ليلة الرغائب <a href="#" class="ref bk" onclick="pvBook(32);return false">📖 ص ٣٢</a></h3>
   <div class="note">هي ليلة أول جمعة من رجب. ${raghaibNight()?`<b>هذه السنة: الليلة ${AR(raghaibNight())} من رجب</b> — من مغرب ${fmt(dateOf(raghaibNight()-1))}.`:''} ${imgBtn([20])}</div>
   <ol>
    <li>يُستحب صوم الخميس الذي قبلها.</li>
@@ -732,12 +751,12 @@ function renderBig(){
   </ol>
   <p class="muted">وثوابها: يُغفر له ولو كانت ذنوبه مثل زبد البحر، ويشفع في سبعمئة من أهل بيته، ويأتيه ثوابها في قبره بأحسن صورة يؤنسه.</p></div>
 
-  <div class="card" id="big-bid"><h3>الليالي والأيام البيض (١٣–١٤–١٥) <span class="ref">ص ٦١</span></h3>
+  <div class="card" id="big-bid"><h3>الليالي والأيام البيض (١٣–١٤–١٥) <a href="#" class="ref bk" onclick="pvBook(61);return false">📖 ص ٦١</a></h3>
   <p><b>صلاة لياليها (تجمع فضل رجب وشعبان ورمضان):</b> في كل ركعة الحمد، ويس، وتبارك الملك، والتوحيد:</p>
   <table class="t"><tr><th>الليلة</th><th>عدد الركعات</th></tr><tr><td>١٣</td><td>ركعتان</td></tr><tr><td>١٤</td><td>أربع ركعات</td></tr><tr><td>١٥</td><td>ست ركعات</td></tr></table>
   <p><b>صيام أيامها:</b> وهو شرط عمل أم داود. «من صام الأيام البيض من رجب كتب الله له بكل يوم صيام سنة وقيامها، ووقف يوم القيامة موقف الآمنين».</p></div>
 
-  <div class="card" id="big-umdawud"><h3>عمل أم داود (الاستفتاح) — يوم ١٥ <span class="ref">ص ٧١–٧٦</span></h3>${imgBtn([28, 29, 30, 31, 32])}
+  <div class="card" id="big-umdawud"><h3>عمل أم داود (الاستفتاح) — يوم ١٥ <a href="#" class="ref bk" onclick="pvBook(71);return false">📖 ص ٧١–٧٦</a></h3>${imgBtn([28, 29, 30, 31, 32])}
   <div class="note">عمل عظيم لقضاء الحوائج الصعبة وفكّ الأسرى. وقصّته أن أم داود علّمها الإمام الصادق عليه السلام فأُطلق ابنها من سجن المنصور.</div>
   <ol>
    <li><b>صوم ١٣ و١٤ و١٥</b> من رجب.</li>
@@ -752,19 +771,19 @@ function renderBig(){
   </ol>
   <div class="warn"><b>إن لم تُحسن قراءة السور</b> أو لم تُطقها: الحمد ١٠٠، وآية الكرسي ١٠، والإخلاص ١٠٠٠ ثم الدعاء. ولأهل الضرورة والسفر يُجزي «قل هو الله أحد» ١٠٠ مرة. ويجوز هذا العمل في أيام البيض من أي شهر، ويوم عرفة.</div></div>
 
-  <div class="card" id="big-salman"><h3>صلاة سلمان الفارسي (ثلاثون ركعة) <span class="ref">ص ٥٢–٥٣، ٧٠، ١٠٧</span></h3>
+  <div class="card" id="big-salman"><h3>صلاة سلمان الفارسي (ثلاثون ركعة) <a href="#" class="ref bk" onclick="pvBook(52);return false">📖 ص ٥٢–٥٣، ٧٠، ١٠٧</a></h3>
   <p>عشر ركعات في أول الشهر، وعشر في وسطه (١٥)، وعشر في آخره (٢٩ احتياطاً و٣٠). كل ركعتين بتسليمة، وفي كل ركعة: <b>الحمد مرة، والتوحيد ٣، والكافرون ٣</b>. وبعد كل تسليمة ترفع يديك إلى السماء وتقول:</p>
   <div class="dua"><b>أول الشهر:</b> لا إِلهَ إِلاَّ اللهُ وَحْدَهُ لا شَريكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيي وَيُميتُ، وَهُوَ حَيٌّ لا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلى كُلِّ شَيْءٍ قَديرٌ، اَللّهُمَّ لا مانِعَ لِما أَعْطَيْتَ، وَلا مُعْطِيَ لِما مَنَعْتَ، وَلا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ. <span class="muted">ثم تمسح بها وجهك.</span></div>
   <div class="dua"><b>وسط الشهر:</b> لا إِلهَ إِلاَّ اللهُ وَحْدَهُ لا شَريكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيي وَيُميتُ، وَهُوَ حَيٌّ لا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلى كُلِّ شَيْءٍ قَديرٌ، إِلهاً واحِداً أَحَداً فَرْداً صَمَداً، لَمْ يَتَّخِذْ صاحِبَةً وَلا وَلَداً. <span class="muted">ثم تمسح بها وجهك.</span></div>
   <div class="dua"><b>آخر الشهر:</b> لا إِلهَ إِلاَّ اللهُ وَحْدَهُ لا شَريكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيي وَيُميتُ، وَهُوَ حَيٌّ لا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلى كُلِّ شَيْءٍ قَديرٌ، وَصَلَّى اللهُ عَلى مُحَمَّدٍ وَآلِهِ الطّاهِرينَ، وَلا حَوْلَ وَلا قُوَّةَ إِلاّ بِاللهِ الْعَلِيِّ الْعَظيمِ. <span class="muted">ثم تمسح بها وجهك وتسأل حاجتك.</span></div>
   <p class="muted">قال النبي صلى الله عليه وآله: «هذه علامة بينكم وبين المنافقين، فإن المنافقين لا يصلّون ذلك».</p></div>
 
-  <div class="card" id="big-mabath"><h3>ليلة ويوم المبعث (٢٧) <span class="ref">ص ٨٥–١٠٣</span></h3>${imgBtn([33, 34])}
+  <div class="card" id="big-mabath"><h3>ليلة ويوم المبعث (٢٧) <a href="#" class="ref bk" onclick="pvBook(85);return false">📖 ص ٨٥–١٠٣</a></h3>${imgBtn([33, 34])}
   <p><b>الليلة:</b> الغسل، صلاة ١٢ ركعة (الحمد، الأعلى ١٠، القدر ١٠ في كل ركعة، ثم الصلاة على النبي وآله ١٠٠ والاستغفار ١٠٠)، صلاة الإمام الجواد عليه السلام، وزيارة أمير المؤمنين عليه السلام.</p>
   <p><b>اليوم:</b> الصوم (ثوابه كصيام ستين شهراً، وفي رواية ستين سنة)، الغسل، زيارة النبي وأمير المؤمنين عليهما السلام، الإكثار من الصلوات، صلاتا اليوم، الصدقة، دعاء «يا من أمر بالعفو»، سجدة الشكر. التفاصيل في صفحة يوم ٢٧.</p>
   <button class="btn s" onclick="openDay(27)">افتح يوم ٢٧</button></div>
 
-  <div class="card" id="big-friday"><h3>الجمعة في رجب <span class="ref">ص ٣٧</span></h3>
+  <div class="card" id="big-friday"><h3>الجمعة في رجب <a href="#" class="ref bk" onclick="pvBook(37);return false">📖 ص ٣٧</a></h3>
   ${list(FRIDAY,'fx').replace(/<input[^>]*>/g,'')}</div>`;
 }
 const CNT=[
@@ -775,6 +794,7 @@ const CNT=[
  ['salawat','الصلاة على محمد وآل محمد',1000],
 ];
 /* ===== أذكار اليوم (تبدأ من الصفر كل يوم) ===== */
+const SURA='بسم الله الرحمن الرحيم ﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ﴾';
 const TASB='«سبحان الإله الجليل، سبحان من لا ينبغي التسبيح إلا له، سبحان الأعزّ الأكرم، سبحان من لبس العزّ وهو له أهل»';
 function dailyZ(n){
   const L=[
@@ -782,8 +802,8 @@ function dailyZ(n){
    {k:'i70b',t:'الاستغفار ٧٠ عصراً / مساءً',z:'«أستغفر الله وأتوب إليه»',g:70,ref:19,e:'ثم ارفع يديك وقل: «اللهمّ اغفر لي وتُب عليّ»'},
    {k:'is',t:'حصّة اليوم من استغفار الألف',z:'«أستغفر الله ذا الجلال والإكرام من جميع الذنوب والآثام»',g:34,m:'istighfar',ref:19},
    {k:'th',t:'حصّة اليوم من تهليل الألف',z:'«لا إله إلا الله»',g:34,m:'tahlil',ref:19},
-   {k:'tw',t:'حصّة اليوم من «قل هو الله أحد»',z:'سورة «قل هو الله أحد»',g:34,m:'tawhid',ref:19}];
-  if(isFri(n)) L.push({k:'f100',t:'«قل هو الله أحد» ١٠٠ مرة — يوم الجمعة',z:'سورة «قل هو الله أحد»',g:100,m:'tawhid',ref:37,e:'«كان له نور يوم القيامة يسعى به إلى الجنة»'});
+   {k:'tw',t:'حصّة اليوم من «قل هو الله أحد»',z:SURA,g:34,m:'tawhid',ref:19}];
+  if(isFri(n)) L.push({k:'f100',t:'«قل هو الله أحد» ١٠٠ مرة — يوم الجمعة',z:SURA,g:100,m:'tawhid',ref:37,e:'«كان له نور يوم القيامة يسعى به إلى الجنة»'});
   L.push({k:'tb',t:'تسبيح بدل الصوم <span class="opt">(لمن لم يستطع الصوم)</span>',z:TASB,g:100,ref:22});
   return L;
 }
@@ -791,11 +811,18 @@ const dKey=(n,k)=>'d'+n+'_'+k;
 function zDay(){const i=todayIndex();return Math.max(1,Math.min(30,i<1?1:i));}
 function dailyCard(n,title){
   const L=dailyZ(n); const okc=L.filter(x=>(st.cnt[dKey(n,x.k)]||0)>=x.g).length;
-  return `<div class="card"><h3>📿 ${title||'أذكار اليوم '+AR(n)} <span class="badge g">${AR(okc)}/${AR(L.length)}</span></h3>
-  <div class="muted">تبدأ من الصفر كل يوم. اضغط «عُدّ» لتفتح العدّاد بملء الشاشة.</div>
-  ${L.map(x=>{const v=st.cnt[dKey(n,x.k)]||0,ok=v>=x.g;return `<div class="dz ${ok?'ok':''}"><div class="nm">${ok?'<span class="tick">✓</span> ':''}${x.t} <span class="ref">ص ${AR(x.ref)}</span></div>
-  <span class="cv">${AR(Math.min(v,x.g))}/${AR(x.g)}</span><button class="btn s" onclick="fscOpen(${n},'${x.k}')">عُدّ</button></div>`;}).join('')}</div>`;
+  return `<div class="card"><h3>📿 ${title||'أذكار اليوم'} <span class="badge g">أكملت ${AR(okc)} من ${AR(L.length)}</span></h3>
+  <div class="muted">اقرأ الذكر المكتوب، ثم اضغط «📿 عُدّ» وانقر على الشاشة مع كل مرة. يبدأ العدّ من الصفر كل يوم.</div>
+  ${L.map(zkHTML.bind(null,n)).join('')}</div>`;
 }
+function zkHTML(n,x){const v=st.cnt[dKey(n,x.k)]||0,ok=v>=x.g;
+  return `<div class="zk ${ok?'ok':''}"><div class="zt"><span>${ok?'✓ ':''}${x.t}${bookLink(x.ref)}</span><span class="cv">${AR(Math.min(v,x.g))} / ${AR(x.g)}</span></div>
+  <div class="zz">${x.z}</div>${x.e?`<div class="muted">${x.e}</div>`:''}
+  <div class="zb"><div class="bar"><i style="width:${Math.min(100,v/x.g*100)}%"></i></div><button class="btn go" onclick="fscOpen(${n},'${x.k}')">${ok?'✓ تمّ':'📿 عُدّ'}</button></div></div>`;}
+function autoTick(n){const c=k=>(st.cnt[dKey(n,k)]||0)>=dailyZ(n).find(x=>x.k===k).g;
+  const iI=COMMON.findIndex(x=>x.t.startsWith('الاستغفار ٧٠')), iS=COMMON.findIndex(x=>x.t.startsWith('حصّة اليوم'));
+  const set=(i,v)=>{if(i<0)return;const k=`c${n}-${i}`; if(v)st.done[k]=1; else delete st.done[k];};
+  set(iI,c('i70a')&&c('i70b')); set(iS,c('is')&&c('th')&&c('tw'));}
 let cntDay=0;
 function renderCount(){
   const n=cntDay||zDay(), i=todayIndex();
@@ -840,13 +867,14 @@ function fscShow(){const it=F.it,v=st.cnt[fKey()]||0;
 function fscAdd(d){if(!F)return;const key=fKey(),it=F.it,v0=st.cnt[key]||0,v=Math.max(0,v0+d);
   if(v===v0)return; st.cnt[key]=v;
   if(it.m) st.cnt[it.m]=Math.max(0,(st.cnt[it.m]||0)+(v-v0));
+  if(F.n) autoTick(F.n);
   save(); const o=document.getElementById('fsc');
   if(d>0){ if(it.g&&v===it.g){vib([120,70,120,70,250]);} else if(v%33===0){vib(60);} else vib(12);
     if((it.g&&v===it.g)||v%33===0){o.classList.remove('pulse');void o.offsetWidth;o.classList.add('pulse');} }
   fscShow();}
 function fscReset(){if(!F)return;const v=st.cnt[fKey()]||0;if(!v)return;if(!confirm('تصفير هذا العدّاد؟'))return;fscAdd(-v);}
 function fscClose(){document.getElementById('fsc').classList.remove('on');document.body.style.overflow='';try{wl&&wl.release();}catch(e){}wl=null;F=null;
-  renderCount(); if(document.getElementById('v-today').classList.contains('on'))renderToday();}
+  renderCount(); const on=id=>document.getElementById(id).classList.contains('on'); if(on('v-today'))renderToday(); if(on('v-daily'))renderDaily(); if(on('v-day'))renderDay(); if(on('v-missed'))renderMissed();}
 document.getElementById('fz').addEventListener('pointerdown',e=>{e.preventDefault();fscAdd(1);});
 document.addEventListener('keydown',e=>{if(!F)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();fscAdd(1);}if(e.key==='Escape')fscClose();});
 
@@ -916,7 +944,7 @@ function show(v){
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='month')renderMonth(); if(v==='today')renderToday(); if(v==='count')renderCount(); if(v==='missed')renderMissed();
-  if(v==='day')renderDay(); if(v==='pages')renderPages();
+  if(v==='day')renderDay(); if(v==='pages')renderPages(); if(v==='daily')renderDaily();
   window.scrollTo(0,0);
 }
 function go(v,anchor){show(v);setTimeout(()=>{const el=document.getElementById(v+'-'+anchor);if(!el)return;const d=el.querySelector('details');if(d)d.open=true;el.scrollIntoView({block:'start'});},30);}
@@ -936,8 +964,15 @@ function msg(h){const b=document.getElementById('msgBox');if(!h){b.style.display
 document.getElementById('exp').onclick=()=>{msg('انسخ هذا النص واحفظه في ملاحظة، ثم الصقه في الجهاز الآخر:<textarea id="expT" readonly style="width:100%;height:90px;margin-top:8px;font-size:14px" dir="ltr"></textarea><button class="btn" id="cpy">نسخ</button>');const t=document.getElementById('expT');t.value=JSON.stringify(st);document.getElementById('cpy').onclick=()=>{t.select();try{navigator.clipboard.writeText(t.value).then(()=>{document.getElementById('cpy').textContent='نُسخ ✓';},()=>document.execCommand('copy'));}catch(e){document.execCommand('copy');}};};
 document.getElementById('imp').onclick=()=>{msg('الصق نص التقدّم المحفوظ هنا:<textarea id="impT" style="width:100%;height:90px;margin-top:8px;font-size:16px" dir="ltr"></textarea><button class="btn" id="impGo">استيراد</button>');document.getElementById('impGo').onclick=()=>{try{const o=JSON.parse(document.getElementById('impT').value);o.done||={};o.cnt||={};o.start||=st.start;st=o;save();renderAll();msg('تم الاستيراد ✓');}catch(e){msg('النص غير صالح');}};};
 if(window.self!==window.top) document.querySelectorAll('.hostOff').forEach(b=>b.style.display='none');
+function dlBook(){const b=document.getElementById('dlBook');let k=0;b.disabled=true;
+  Promise.all(BOOK.map(n=>fetch(imgSrc(n)).then(()=>{k++;b.textContent=`جارٍ الحفظ… ${AR(k)}/${AR(BOOK.length)}`;}).catch(()=>{}))).then(()=>{b.textContent='✓ حُفظ الكتاب على جهازك';});}
 function renderPages(){
-  let h=`<h2>صور صفحات الكتيّب</h2><p class="muted">من كتيّب «أين الرجبيون؟ — برنامج عبادي لشهر رجب» (تصميم وإعداد: نور الهدى زراقط)، النصّ فيه مشكول وبخط واضح. اضغط على أي صفحة لتكبيرها والتنقّل بينها.</p>`;
+  const TOC=[['تقديم وفضل رجب',12],['الأعمال المشتركة للشهر',17],['الاستغفار والتهليل والتوحيد',19],['الصوم وبديله',21],['صلاة كل ليلة',25],['أدعية كل يوم',27],['الزيارة الرجبية',29],['ليلة الرغائب',32],['يوم الجمعة',37],['الليلة الأولى',39],['اليوم الأول',43],['دعاء اليوم الأول',46],['صلاة سلمان',52],['الأيام ٢–١٢',54],['الليالي البيض',61],['ليلة النصف',65],['يوم النصف',67],['عمل أم داود',71],['الأيام ١٦–٢٦',77],['ليلة المبعث',85],['يوم المبعث',90],['تدارك ما فات',104],['وداع الشهر',108]];
+  let h=`<h2>📖 كتاب «مناهل الرجاء — أعمال شهر رجب»</h2>
+  <div class="card"><p class="muted">صفحات الكتاب كاملة (ص ٤–١١١). اختر موضوعاً، ثم اسحب يميناً ويساراً للتنقّل. وبجانب كل عمل في الموقع زر «📖 ص» يفتح صفحته مباشرة.</p>
+  <div class="toc">${TOC.map(([t,p])=>`<a href="#" onclick="pvBook(${p});return false">${t} <small>${AR(p)}</small></a>`).join('')}</div>
+  <button class="btn s" id="dlBook" onclick="dlBook()">⬇️ احفظ الكتاب للاستخدام دون إنترنت (٨ ميغابايت)</button></div>
+  <h2>صور صفحات الكتيّب</h2><p class="muted">من كتيّب «أين الرجبيون؟ — برنامج عبادي لشهر رجب» (تصميم وإعداد: نور الهدى زراقط)، النصّ فيه مشكول وبخط واضح. اضغط على أي صفحة لتكبيرها والتنقّل بينها.</p>`;
   for(const [g,arr] of PAGES){ const all=arr.map(x=>x[0]);
     h+=`<h3>${g}</h3><div class="thumbs">${arr.map(([n,c],j)=>`<figure onclick='pv(${JSON.stringify(all)},${j})'><img loading="lazy" src="${imgSrc(n)}" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('')}</div>`;}
   document.getElementById('v-pages').innerHTML=h;
@@ -945,7 +980,7 @@ function renderPages(){
 let PV={l:[],i:0};
 function pv(l,i){PV={l,i};document.getElementById('pv').classList.add('on');document.body.style.overflow='hidden';pvShow();}
 function pvShow(){const n=PV.l[PV.i],im=document.getElementById('pvI');im.src=imgSrc(n);
-  document.getElementById('pvT').textContent=PV.l.length>1?`${AR(PV.i+1)} / ${AR(PV.l.length)}`:'';
+  document.getElementById('pvT').textContent=typeof n==='string'?`كتاب مناهل الرجاء — ص ${AR(n.slice(1))}`:(PV.l.length>1?`${AR(PV.i+1)} / ${AR(PV.l.length)}`:'');
   document.getElementById('pvP').style.visibility=PV.i>0?'visible':'hidden';document.getElementById('pvN').style.visibility=PV.i<PV.l.length-1?'visible':'hidden';
   document.querySelector('#pv .pvbody').scrollTop=0;}
 function pvGo(d){PV.i=Math.max(0,Math.min(PV.l.length-1,PV.i+d));pvShow();}
