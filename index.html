@@ -309,6 +309,7 @@ body.dark .alerts .w,body.dark .alerts h3{color:#e8a296!important}
   <div class="card">
     <h3>كيف أستعمل الموقع؟</h3>
     <ol>
+      <li>⏰ تنتقل كل القوائم والعدّادات إلى اليوم التالي <b>الساعة ٦ صباحاً</b>، فما تعمله بعد منتصف الليل (كصلاة الليل) يُسجَّل في ليلتك نفسها.</li>
       <li><b>📍 اليوم</b>: افتحه كل يوم؛ يعرض لك عمل نهار اليوم وعمل الليلة القادمة فقط، فلا تضيع.</li>
       <li>ضع ✓ على ما أنجزته؛ يُحفظ تلقائياً على جهازك (بدون إنترنت وبدون حساب).</li>
       <li><b>🔁 أعمال كل يوم</b>: الأعمال التي تتكرّر طوال الشهر.</li>
@@ -659,7 +660,10 @@ const WD = ['الأحد','الإثنين','الثلاثاء','الأربعاء',
 const MON = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function dateOf(n){const [y,m,d]=st.start.split('-').map(Number);return new Date(y,m-1,d+n-1);} // day n
 const fmt = dt => `${WD[dt.getDay()]} ${AR(dt.getDate())} ${MON[dt.getMonth()]}`;
-function todayIndex(){const t=new Date();t.setHours(0,0,0,0);return Math.round((t-dateOf(1))/864e5)+1;}
+/* اليوم الجديد في الموقع يبدأ الساعة ٦ صباحاً: ما قبلها يُحسب من اليوم السابق (سهر الليل) */
+const DAY_START=6;
+function todayIndex(){const t=new Date(Date.now()-DAY_START*36e5);t.setHours(0,0,0,0);return Math.round((t-dateOf(1))/864e5)+1;}
+const isEve=()=>{const h=new Date().getHours();return h>=17||h<DAY_START;};
 const isFri = n => dateOf(n).getDay()===5;
 
 /* ===================== RENDER HELPERS ===================== */
@@ -735,20 +739,20 @@ function renderToday(){
   else if(i===0){
     const rn=raghaibNight();
     h=`<div class="card hero"><div class="big">الليلة: أول ليلة من رجب 🌙</div>
-    <p>تبدأ من مغرب اليوم (${fmt(new Date())})، وهي <b>ليلة ${WD[dateOf(1).getDay()]}</b>. وغداً ${fmt(dateOf(1))} أول أيام الشهر.</p>
+    <p>تبدأ من مغرب ${fmt(dateOf(0))}، وهي <b>ليلة ${WD[dateOf(1).getDay()]}</b>. وغداً ${fmt(dateOf(1))} أول أيام الشهر.</p>
     <div class="warn">رتّب ليلتك: ① استهلال الهلال ودعاؤه ← ② الغسل ← ③ صلاة الليلة الأولى ← ④ بعد العشاء دعاء أول ليلة ← ⑤ ركعتا كل ليلة ← ⑥ ما تيسّر من الإحياء والزيارة. ونيّة صوم الغد.</div>
     ${rn?`<div class="note">📌 <b>ليلة الرغائب</b> هذه السنة: ليلة الجمعة — <b>الليلة ${AR(rn)}</b> من رجب (من مغرب ${fmt(dateOf(rn-1))})، ويُستحب صوم ذلك الخميس.</div>`:''}</div>`;
     h+=alertsCard(0)+nightBlock(1);
   } else if(i<=30){
-    const pr=progress(i), pc=Math.round(pr.d/pr.t*100), eve=new Date().getHours()>=17;
+    const pr=progress(i), pc=Math.round(pr.d/pr.t*100), eve=isEve();
     h=`<div class="card hero"><div class="big">اليوم ${AR(i)} من رجب</div><div>${fmt(dateOf(i))}</div>
     <div class="bar"><i id="tPb" style="width:${pc}%"></i></div><div class="muted" id="tPt">أنجزت ${AR(pr.d)} من ${AR(pr.t)} من أعمال اليوم</div>
     ${fastBtn(i)}
     <div class="jump"><a href="#" onclick="document.getElementById('tday').scrollIntoView({behavior:'smooth'});return false">☀️ النهار</a><a href="#" onclick="document.getElementById('tnight').scrollIntoView({behavior:'smooth'});return false">🌙 الليلة القادمة</a><a href="#" onclick="document.getElementById('tcommon').scrollIntoView({behavior:'smooth'});return false">🔁 أعمال كل يوم</a></div></div>`;
     const dayH=`<div id="tday"></div>`+dayBlock(i), comH=`<div id="tcommon"></div>`+commonBlock(i,true);
-    const nightH = i<30 ? `<h2 id="tnight">🌙 الليلة القادمة (من مغرب اليوم)</h2>`+nightBlock(i+1) : `<div id="tnight" class="note">قد تكون الليلة أول شعبان — استهلّ الهلال.</div>`;
+    const nightH = i<30 ? `<h2 id="tnight">${new Date().getHours()<DAY_START?'🌙 الليلة الحالية (بدأت من مغرب أمس)':'🌙 الليلة القادمة (من مغرب اليوم)'}</h2>`+nightBlock(i+1) : `<div id="tnight" class="note">قد تكون الليلة أول شعبان — استهلّ الهلال.</div>`;
     h += alertsCard(i) + stepsToday(i,i+1);
-    h += eve ? `<div class="note">حلّ المساء: عرضنا أعمال الليلة أولاً.</div>`+nightH+dayH+comH : dayH+comH+nightH;
+    h += eve ? `<div class="note">الوقت ليل: عرضنا أعمال الليلة أولاً.</div>`+nightH+dayH+comH : dayH+comH+nightH;
     if(i>1){const m=itemsOf(i-1).filter(([,k])=>!st.done[k]).length; if(m) h += `<div class="note">⏪ فاتك أمس ${AR(m)} عمل — <a href="#" onclick="show('missed');return false">افتح «ما فاتني»</a></div>`;}
   } else {
     h=`<div class="card hero"><div class="big">انقضى شهر رجب</div><p>تقبّل الله أعمالكم. يمكنك مراجعة الشهر من «جدول الشهر».</p></div>`;
@@ -1227,9 +1231,9 @@ window.addEventListener('scroll',()=>{document.getElementById('totop').classList
 function renderAll(){applyPrefs();if(document.getElementById('v-missed').classList.contains('on'))renderMissed();renderToday();renderMonth();renderDaily();renderDuas();renderBig();renderPages();renderCount();}
 try{history.replaceState({v:'today'},'');}catch(e){}
 renderAll();
-/* عند العودة للموقع بعد منتصف الليل يتحدّث «اليوم» تلقائياً */
-let lastIdx=todayIndex(), lastEve=new Date().getHours()>=17;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const i=todayIndex(),ev=new Date().getHours()>=17;
+/* عند العودة للموقع بعد الساعة ٦ صباحاً يتحدّث «اليوم» تلقائياً */
+let lastIdx=todayIndex(), lastEve=isEve();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const i=todayIndex(),ev=isEve();
   if(i!==lastIdx){lastIdx=i;lastEve=ev;cntDay=0;renderAll();}else if(ev!==lastEve){lastEve=ev;if(curView==='today'&&window.scrollY<80)renderToday();}});
 if('serviceWorker' in navigator && location.protocol==='https:' && window.self===window.top) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
