@@ -676,6 +676,9 @@ function taskHTML(it,key){
   <div style="flex:1"><span class="tt">${it.t}</span>${core}${ref}
   ${det?`<details><summary>الطريقة / النص</summary><div class="det">${det}</div></details>`:''}</div></div></li>`;
 }
+/* «ركعتا الليلة» في قائمة يوم n = الليلة n، وهي تبدأ من مغرب اليوم الذي قبله */
+function commonItems(n){const L=COMMON.slice();const e=dateOf(n);e.setDate(e.getDate()-1);
+  L[1]={...COMMON[1],img:[7],t:`ركعتا الليلة ${AR(n)} (من الستين ركعة) <span class="opt">— ليلة ${WD[dateOf(n).getDay()]}، من مغرب ${fmt(e)}</span>`};return L;}
 function list(items,prefix){return `<ul class="tasks">${items.map((it,i)=>taskHTML(it,prefix+'-'+i)).join('')}</ul>`;}
 function badges(arr,cls=''){return (arr||[]).map(b=>`<span class="badge ${cls}">${b}</span>`).join('');}
 
@@ -686,7 +689,7 @@ function nightBlock(n){
   <div class="muted">ليلة ${WD[dateOf(n).getDay()]} — تبدأ من مغرب ${fmt(eve)}</div>
   ${rg?`<div class="note"><b>الليلة ليلة الرغائب</b> (أول ليلة جمعة من رجب).</div>`+list(RAGHAIB,'r'+n):''}
   ${list(N.items,'n'+n)}${imgBtn(BLOCKIMG['n'+n],'📄 صفحات الكتيّب لهذه الليلة')}
-  <p class="muted">ومن أعمال كل ليلة: ركعتا الليلة (الستين ركعة) — مذكورة في قائمة «أعمال كل يوم» أدناه.</p></div>`;
+  <b>ومن أعمال كل ليلة:</b><ul class="tasks">${taskHTML(commonItems(n)[1],`c${n}-1`)}</ul></div>`;
 }
 function dayBlock(n){
   const D = DAYS[n]||{items:[]}; const fri=isFri(n);
@@ -705,7 +708,7 @@ function dayBlock(n){
 function commonBlock(n,open){
   return `<div class="card"><details ${open?'open':''}><summary style="font-size:1em;color:var(--green);font-weight:bold">🔁 أعمال كل يوم — قائمة يوم ${AR(n)} (<span class="cpg" data-n="${n}">${AR(progress(n).d)}/${AR(progress(n).t)}</span>)</summary>
   ${dailyCard(n,'أذكار اليوم — للعدّ')}
-  <b>✓ قائمة أعمال اليوم:</b>${list(COMMON,'c'+n)}</details></div>`;
+  <b>✓ قائمة أعمال اليوم:</b>${list(commonItems(n),'c'+n)}</details></div>`;
 }
 function keysOf(n){
   const k=[]; (NIGHTS[n]?.items||[]).forEach((_,i)=>k.push(`n${n}-${i}`));
@@ -735,7 +738,7 @@ function renderToday(){
     <p>تبدأ من مغرب اليوم (${fmt(new Date())})، وهي <b>ليلة ${WD[dateOf(1).getDay()]}</b>. وغداً ${fmt(dateOf(1))} أول أيام الشهر.</p>
     <div class="warn">رتّب ليلتك: ① استهلال الهلال ودعاؤه ← ② الغسل ← ③ صلاة الليلة الأولى ← ④ بعد العشاء دعاء أول ليلة ← ⑤ ركعتا كل ليلة ← ⑥ ما تيسّر من الإحياء والزيارة. ونيّة صوم الغد.</div>
     ${rn?`<div class="note">📌 <b>ليلة الرغائب</b> هذه السنة: ليلة الجمعة — <b>الليلة ${AR(rn)}</b> من رجب (من مغرب ${fmt(dateOf(rn-1))})، ويُستحب صوم ذلك الخميس.</div>`:''}</div>`;
-    h+=alertsCard(0)+nightBlock(1)+commonBlock(1,false);
+    h+=alertsCard(0)+nightBlock(1);
   } else if(i<=30){
     const pr=progress(i), pc=Math.round(pr.d/pr.t*100), eve=new Date().getHours()>=17;
     h=`<div class="card hero"><div class="big">اليوم ${AR(i)} من رجب</div><div>${fmt(dateOf(i))}</div>
@@ -779,7 +782,7 @@ function renderDaily(){
   document.getElementById('v-daily').innerHTML=`<h2>أعمال كل يوم — اليوم ${AR(zn)} (${fmt(dateOf(zn))})</h2>
   <p class="muted">العدّادات والقائمة هنا لليوم الحالي، وكل ما تضعه هنا يظهر في «📍 اليوم» أيضاً. اضغط «📖 ص» لترى صفحة الكتاب.</p>
   ${dailyCard(zn,'أذكار اليوم')}
-  <div class="card"><h3>✓ قائمة أعمال اليوم</h3>${list(COMMON,'c'+zn)}</div>
+  <div class="card"><h3>✓ قائمة أعمال اليوم</h3>${list(commonItems(zn),'c'+zn)}</div>
   <h2>جدول مختصر للأعمال اليومية</h2>
   <div class="card"><table class="t"><tr><th>العمل</th><th>المقدار</th><th></th></tr>
   ${COMMON.map(c=>`<tr><td><b>${c.t}</b>${c.core?' <span class="badge r">أساسي</span>':''}</td><td class="muted">${c.d||(c.dua?DUAS[c.dua].w:'')}</td><td>${bookLink(c.ref)}</td></tr>`).join('')}
@@ -1079,7 +1082,7 @@ function renderMissed(){
   let tot=0, body='', fasts=[];
   for(let n=last;n>=1;n--){
     const sp=itemsOf(n).filter(([,k])=>!st.done[k]);
-    const cm=COMMON.map((it,j)=>[`c${n}-${j}`,it]).filter(([k])=>!st.done[k]);
+    const cm=commonItems(n).map((it,j)=>[`c${n}-${j}`,it]).filter(([k])=>!st.done[k]);
     if(!st.done[`c${n}-0`]) fasts.push(n);
     const dz=dailyZ(n).filter(x=>(st.cnt[dKey(n,x.k)]||0)<x.g && x.k!=='tb');
     if(!sp.length&&!cm.length&&!dz.length) continue;
