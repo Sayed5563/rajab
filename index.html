@@ -683,6 +683,16 @@ function taskHTML(it,key){
 /* «ركعتا الليلة» في قائمة يوم n = الليلة n، وهي تبدأ من مغرب اليوم الذي قبله */
 function commonItems(n){const L=COMMON.slice();const e=dateOf(n);e.setDate(e.getDate()-1);
   L[1]={...COMMON[1],img:[7],t:`ركعتا الليلة ${AR(n)} (من الستين ركعة) <span class="opt">— ليلة ${WD[dateOf(n).getDay()]}، من مغرب ${fmt(e)}</span>`};return L;}
+/* قائمة أعمال النهار: بدون «ركعتا الليلة» (مكانها بطاقة الليلة)، مع إبقاء المفاتيح كما هي */
+function commonList(n){return `<ul class="tasks">${commonItems(n).map((it,i)=>i===1?'':taskHTML(it,`c${n}-${i}`)).join('')}</ul>`;}
+/* الصوم: كل خانات صوم اليوم مرتبطة؛ تأشير واحدة يؤشّر الجميع */
+function fastKeys(n){const k=[`c${n}-0`];
+  (DAYS[n]?.items||[]).forEach((it,j)=>{if(it.t.startsWith('صوم'))k.push(`d${n}-${j}`);});
+  if(n===raghaibNight()-1)k.push(`rt${n}-0`);
+  if(n>=13&&n<=15)k.push(`s-umdawud-${n-13}`); if(n===27)k.push('s-mabathD-0');
+  return k;}
+function fastDayOf(key){for(let n=1;n<=30;n++)if(fastKeys(n).includes(key))return n;return 0;}
+function setFast(n,on){fastKeys(n).forEach(k=>{if(on)st.done[k]=1;else delete st.done[k];});save();}
 function list(items,prefix){return `<ul class="tasks">${items.map((it,i)=>taskHTML(it,prefix+'-'+i)).join('')}</ul>`;}
 function badges(arr,cls=''){return (arr||[]).map(b=>`<span class="badge ${cls}">${b}</span>`).join('');}
 
@@ -712,7 +722,7 @@ function dayBlock(n){
 function commonBlock(n,open){
   return `<div class="card"><details ${open?'open':''}><summary style="font-size:1em;color:var(--green);font-weight:bold">🔁 أعمال كل يوم — قائمة يوم ${AR(n)} (<span class="cpg" data-n="${n}">${AR(progress(n).d)}/${AR(progress(n).t)}</span>)</summary>
   ${dailyCard(n,'أذكار اليوم — للعدّ')}
-  <b>✓ قائمة أعمال اليوم:</b>${list(commonItems(n),'c'+n)}</details></div>`;
+  <b>✓ أعمال النهار <span class="opt">(قبل المغرب — وأعمال الليل في بطاقة الليلة)</span>:</b>${commonList(n)}</details></div>`;
 }
 function keysOf(n){
   const k=[]; (NIGHTS[n]?.items||[]).forEach((_,i)=>k.push(`n${n}-${i}`));
@@ -730,7 +740,7 @@ function fastBtn(n){const k=`c${n}-0`,on=!!st.done[k];
   return `<button class="fast ${on?'on':''}" onclick="toggleFast(${n})"><span class="fi">${on?'✓':'🌙'}</span><span><b>${on?'صائم اليوم — تقبّل الله':'اضغط هنا إن كنت صائماً اليوم'}</b>
   <small>${c===0?'لم تسجّل صوماً بعد':c===1?'صمت يوماً واحداً هذا الشهر':c===2?'صمت يومين هذا الشهر':'صمت '+AR(c)+(c<=10?' أيام':' يوماً')+' هذا الشهر'}${on?' · ثوابه في بطاقة النهار أدناه':''}</small></span></button>
   ${on?'':`<div class="muted" style="margin-top:4px">لم تستطع الصوم؟ تصدّق برغيف، أو سبّح «تسبيح بدل الصوم» ١٠٠ مرة (في أذكار اليوم) ${bookLink(22)}</div>`}`;}
-function toggleFast(n){const k=`c${n}-0`; if(st.done[k]) delete st.done[k]; else {st.done[k]=1;vib([50,40,90]);} save();
+function toggleFast(n){const on=!st.done[`c${n}-0`]; setFast(n,on); if(on)vib([50,40,90]);
   const y=window.scrollY; renderToday(); window.scrollTo(0,y);}
 function renderToday(){
   const i = todayIndex(); const el=document.getElementById('v-today');
@@ -786,10 +796,10 @@ function renderDaily(){
   document.getElementById('v-daily').innerHTML=`<h2>أعمال كل يوم — اليوم ${AR(zn)} (${fmt(dateOf(zn))})</h2>
   <p class="muted">العدّادات والقائمة هنا لليوم الحالي، وكل ما تضعه هنا يظهر في «📍 اليوم» أيضاً. اضغط «📖 ص» لترى صفحة الكتاب.</p>
   ${dailyCard(zn,'أذكار اليوم')}
-  <div class="card"><h3>✓ قائمة أعمال اليوم</h3>${list(commonItems(zn),'c'+zn)}</div>
+  <div class="card"><h3>✓ أعمال النهار <span class="opt">(قبل المغرب)</span></h3>${commonList(zn)}<p class="muted">ركعتا كل ليلة (من الستين ركعة) تجدهما في بطاقة الليلة في «📍 اليوم».</p></div>
   <h2>جدول مختصر للأعمال اليومية</h2>
   <div class="card"><table class="t"><tr><th>العمل</th><th>المقدار</th><th></th></tr>
-  ${COMMON.map(c=>`<tr><td><b>${c.t}</b>${c.core?' <span class="badge r">أساسي</span>':''}</td><td class="muted">${c.d||(c.dua?DUAS[c.dua].w:'')}</td><td>${bookLink(c.ref)}</td></tr>`).join('')}
+  ${COMMON.filter((c,i)=>i!==1).map(c=>`<tr><td><b>${c.t}</b>${c.core?' <span class="badge r">أساسي</span>':''}</td><td class="muted">${c.d||(c.dua?DUAS[c.dua].w:'')}</td><td>${bookLink(c.ref)}</td></tr>`).join('')}
   </table></div>
   <h2>أعمال على مدى الشهر كلّه</h2>
   <div class="card"><ul>
@@ -1122,9 +1132,10 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 document.addEventListener('change',e=>{
   if(e.target.matches('input[type=checkbox][data-k]')){
     const k=e.target.dataset.k; if(e.target.checked) st.done[k]=1; else delete st.done[k]; save();
+    const fd=fastDayOf(k); if(fd){setFast(fd,e.target.checked);if(e.target.checked)vib([50,40,90]);const y=window.scrollY;refreshViews();window.scrollTo(0,y);return;}
     if(k.startsWith('s-')){const y=window.scrollY;refreshViews();window.scrollTo(0,y);return;}
     document.querySelectorAll(`input[data-k="${k}"]`).forEach(x=>{x.checked=e.target.checked;x.closest('li').classList.toggle('done',e.target.checked);});
-    if(e.target.checked)vib(15); updProg(); if(/^c\d+-0$/.test(k)&&document.getElementById('v-today').classList.contains('on')){const y=window.scrollY;renderToday();window.scrollTo(0,y);}
+    if(e.target.checked)vib(15); updProg();
   }
 });
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#duas-"]');if(a){e.preventDefault();go('duas',a.getAttribute('href').slice(6));}});
