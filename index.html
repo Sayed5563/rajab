@@ -200,6 +200,8 @@ ul.tasks li.t1{padding:6px 0}
 .row details.tx>summary::after{content:" ▾";color:var(--muted);font-size:.75em}
 .row details.tx[open]>summary::after{content:" ▴"}
 .det .pg{margin-bottom:4px}
+.card.now{border-right:6px solid var(--green2)}
+.card.now .more{display:block;text-align:center;font-size:.85em;color:var(--green);margin-top:6px;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 a.bk{color:var(--green2);text-decoration:none;background:#eef6f1;border-radius:999px;padding:0 8px;white-space:nowrap}
 body.dark a.bk{background:#1c2f27}
@@ -762,6 +764,35 @@ function fastBtn(n){const k=`c${n}-0`,on=!!st.done[k];
   ${on?'':`<div class="muted" style="margin-top:4px">لم تستطع الصوم؟ تصدّق برغيف، أو سبّح «تسبيح بدل الصوم» ١٠٠ مرة (في أذكار اليوم) ${bookLink(22)}</div>`}`;}
 function toggleFast(n){const on=!st.done[`c${n}-0`]; setFast(n,on); if(on)vib([50,40,90]);
   const y=window.scrollY; renderToday(); refreshFolds(); window.scrollTo(0,y);}
+/* ===== بطاقة «⏱ الآن»: ما حان وقته ولم يُنجز بعد ===== */
+function nowSlot(h){return h>=DAY_START&&h<12?'am':h>=12&&h<17?'pm':'night';}
+function nowItems(i,h){
+  const slot=i<1?'night':nowSlot(h), R=[];
+  const ck=(key,it)=>{if(it&&!st.done[key])R.push({t:'chk',key,it});};
+  const zz=(n,k)=>{if(n<1||n>30)return;const x=dailyZ(n).find(y=>y.k===k);if(x&&(st.cnt[dKey(n,k)]||0)<x.g)R.push({t:'z',n,x});};
+  const days=()=>{const L=(DAYS[i]?.items||[]).map((it,j)=>[`d${i}-${j}`,it]);L.sort((a,b)=>(b[1].core?1:0)-(a[1].core?1:0));L.forEach(([k,it])=>ck(k,it));};
+  if(slot==='am'){const C=commonItems(i);zz(i,'i70a');ck(`c${i}-3`,C[3]);ck(`c${i}-4`,C[4]);days();}
+  else if(slot==='pm'){zz(i,'i70b');if(isFri(i))FRIDAY.forEach((it,j)=>ck(`f${i}-${j}`,it));days();['is','th','tw'].forEach(k=>zz(i,k));}
+  else{const n=i<1?1:i+1;
+    if(n<=30){if(n===raghaibNight())RAGHAIB.forEach((it,j)=>ck(`r${n}-${j}`,it));
+      (NIGHTS[n]?.items||[]).forEach((it,j)=>ck(`n${n}-${j}`,it));ck(`c${n}-1`,commonItems(n)[1]);}
+    zz(i,'i70b');}
+  return R;
+}
+function nowCard(i){
+  const h=new Date().getHours(), slot=i<1?'night':nowSlot(h), R=nowItems(i,h), S=R.slice(0,5), more=R.length-S.length;
+  const lbl={am:'🌅 الصباح',pm:'🕓 الظهر والعصر',night:'🌙 الليل'}[slot], to=slot==='night'?'tnight':'tday';
+  const zs=S.filter(x=>x.t==='z').map(x=>zkHTML(x.n,x.x)).join(''), cs=S.filter(x=>x.t==='chk');
+  return `<div class="card now" id="tnow"><h3>⏱ الآن — ${lbl}</h3>
+  ${R.length?zs+(cs.length?ulTasks(cs.map(x=>taskHTML(x.it,x.key)).join('')):'')
+   +(more?`<a href="#" class="more" onclick="document.getElementById('${to}').scrollIntoView({behavior:'smooth'});return false">و${AR(more)} أخرى ←</a>`:'')
+   :'<div class="muted">✓ أنجزت أعمال هذا الوقت — تقبّل الله</div>'}</div>`;
+}
+/* إعادة رسم بطاقة «الآن» وحدها، مع إبقاء ما تحت إصبعك في مكانه */
+function updNow(anchor){const el=document.getElementById('tnow');if(!el)return;
+  const top=anchor&&!el.contains(anchor)?anchor.getBoundingClientRect().top:null;
+  const i=todayIndex(); el.outerHTML=nowCard(i); refreshFolds(document.getElementById('tnow'));
+  if(top!==null)window.scrollBy(0,anchor.getBoundingClientRect().top-top);}
 function renderToday(){
   const i = todayIndex(); const el=document.getElementById('v-today');
   let h='';
@@ -772,7 +803,7 @@ function renderToday(){
     <p>تبدأ من مغرب ${fmt(dateOf(0))}، وهي <b>ليلة ${WD[dateOf(1).getDay()]}</b>. وغداً ${fmt(dateOf(1))} أول أيام الشهر.</p>
     <div class="warn">رتّب ليلتك: ① استهلال الهلال ودعاؤه ← ② الغسل ← ③ صلاة الليلة الأولى ← ④ بعد العشاء دعاء أول ليلة ← ⑤ ركعتا كل ليلة ← ⑥ ما تيسّر من الإحياء والزيارة. ونيّة صوم الغد.</div>
     ${rn?`<div class="note">📌 <b>ليلة الرغائب</b> هذه السنة: ليلة الجمعة — <b>الليلة ${AR(rn)}</b> من رجب (من مغرب ${fmt(dateOf(rn-1))})، ويُستحب صوم ذلك الخميس.</div>`:''}</div>`;
-    h+=alertsCard(0)+nightBlock(1);
+    h+=nowCard(0)+alertsCard(0)+nightBlock(1);
   } else if(i<=30){
     const pr=progress(i), pc=Math.round(pr.d/pr.t*100), eve=isEve();
     h=`<div class="card hero"><div class="big">اليوم ${AR(i)} من رجب</div><div>${fmt(dateOf(i))}</div>
@@ -781,7 +812,7 @@ function renderToday(){
     <div class="jump"><a href="#" onclick="document.getElementById('tday').scrollIntoView({behavior:'smooth'});return false">☀️ النهار</a><a href="#" onclick="document.getElementById('tnight').scrollIntoView({behavior:'smooth'});return false">🌙 الليلة القادمة</a><a href="#" onclick="document.getElementById('tcommon').scrollIntoView({behavior:'smooth'});return false">🔁 أعمال كل يوم</a></div></div>`;
     const dayH=`<div id="tday"></div>`+dayBlock(i), comH=`<div id="tcommon"></div>`+commonBlock(i,true);
     const nightH = i<30 ? `<h2 id="tnight">${new Date().getHours()<DAY_START?'🌙 الليلة الحالية (بدأت من مغرب أمس)':'🌙 الليلة القادمة (من مغرب اليوم)'}</h2>`+nightBlock(i+1) : `<div id="tnight" class="note">قد تكون الليلة أول شعبان — استهلّ الهلال.</div>`;
-    h += alertsCard(i) + stepsToday(i,i+1);
+    h += nowCard(i) + alertsCard(i) + stepsToday(i,i+1);
     h += eve ? `<div class="note">الوقت ليل: عرضنا أعمال الليلة أولاً.</div>`+nightH+dayH+comH : dayH+comH+nightH;
     if(i>1){const m=itemsOf(i-1).filter(([,k])=>!st.done[k]).length; if(m) h += `<div class="note">⏪ فاتك أمس ${AR(m)} عمل — <a href="#" onclick="show('missed');return false">افتح «ما فاتني»</a></div>`;}
   } else {
@@ -1156,7 +1187,7 @@ document.addEventListener('change',e=>{
     const fd=fastDayOf(k); if(fd){setFast(fd,e.target.checked);if(e.target.checked)vib([50,40,90]);const y=window.scrollY;refreshViews();window.scrollTo(0,y);return;}
     if(k.startsWith('s-')){const y=window.scrollY;refreshViews();window.scrollTo(0,y);return;}
     document.querySelectorAll(`input[data-k="${k}"]`).forEach(x=>{x.checked=e.target.checked;x.closest('li').classList.toggle('done',e.target.checked);});
-    if(e.target.checked)vib(15); updProg(); refreshFolds();
+    if(e.target.checked)vib(15); updProg(); refreshFolds(); updNow(e.target);
   }
 });
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#duas-"]');if(a){e.preventDefault();go('duas',a.getAttribute('href').slice(6));}});
