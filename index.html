@@ -187,6 +187,7 @@ body.dark .fast{background:#2e2818}body.dark .fast.on{background:var(--done)}bod
 .zk.ok .cnt{background:radial-gradient(circle at 30% 30%,#e3c27a,#b8892f)}
 .zk.ok .zz{opacity:.7}
 /* سطر واحد لكل عمل + طيّ المنجز */
+html,body{overflow-anchor:none} /* نثبّت مكان المحتوى بأنفسنا (updNow) فلا يعمل التصحيح مرتين */
 ul.tasks{display:flex;flex-direction:column}
 ul.tasks>li.done{order:90}
 ul.tasks>li.fold{order:80;display:none;text-align:center;color:var(--green);font-size:.85em;padding:6px 0;cursor:pointer;border-bottom:0;border-top:1px dashed var(--line);-webkit-tap-highlight-color:transparent}
@@ -789,8 +790,8 @@ function nowCard(i){
    :'<div class="muted">✓ أنجزت أعمال هذا الوقت — تقبّل الله</div>'}</div>`;
 }
 /* إعادة رسم بطاقة «الآن» وحدها، مع إبقاء ما تحت إصبعك في مكانه */
-function updNow(anchor){const el=document.getElementById('tnow');if(!el)return;
-  const top=anchor&&!el.contains(anchor)?anchor.getBoundingClientRect().top:null;
+function updNow(anchor,top0){const el=document.getElementById('tnow');if(!el)return;
+  const top=anchor&&!el.contains(anchor)?(top0??anchor.getBoundingClientRect().top):null;
   const i=todayIndex(); el.outerHTML=nowCard(i); refreshFolds(document.getElementById('tnow'));
   if(top!==null)window.scrollBy(0,anchor.getBoundingClientRect().top-top);}
 function renderToday(){
@@ -1183,11 +1184,12 @@ function go(v,anchor){show(v);setTimeout(()=>{const el=document.getElementById(v
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.dataset.v==='day'){const i=todayIndex();curDay=Math.max(1,Math.min(30,i||1));}show(b.dataset.v);}});
 document.addEventListener('change',e=>{
   if(e.target.matches('input[type=checkbox][data-k]')){
+    const an=e.target.closest('.card')||e.target, anTop=an.getBoundingClientRect().top;
     const k=e.target.dataset.k; if(e.target.checked) st.done[k]=1; else delete st.done[k]; save();
     const fd=fastDayOf(k); if(fd){setFast(fd,e.target.checked);if(e.target.checked)vib([50,40,90]);const y=window.scrollY;refreshViews();window.scrollTo(0,y);return;}
     if(k.startsWith('s-')){const y=window.scrollY;refreshViews();window.scrollTo(0,y);return;}
     document.querySelectorAll(`input[data-k="${k}"]`).forEach(x=>{x.checked=e.target.checked;x.closest('li').classList.toggle('done',e.target.checked);});
-    if(e.target.checked)vib(15); updProg(); refreshFolds(); updNow(e.target);
+    if(e.target.checked)vib(15); updProg(); refreshFolds(); updNow(an,anTop);
   }
 });
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#duas-"]');if(a){e.preventDefault();go('duas',a.getAttribute('href').slice(6));}});

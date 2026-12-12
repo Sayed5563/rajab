@@ -24,6 +24,17 @@ const keys=pg=>pg.$$eval('#tnow input[data-k]',x=>x.map(i=>i.dataset.k));
  // evening and after midnight
  for(const t of ['2026-12-12T20:00:00','2026-12-13T03:00:00']){({b,pg,errs}=await open(t));k=await keys(pg);
    ok(k.includes('n2-0')&&k.includes('c2-1')&&!k.includes('c1-3'),t+' night items '+k); all.push(...errs); await b.close();}
+ // no jump even without browser scroll anchoring (iOS Safari): tick a night item below the Now card at 20:00
+ ({b,pg,errs}=await open('2026-12-12T20:00:00'));
+ await pg.addStyleTag({content:'*{overflow-anchor:none!important}'});
+ const hN0=await pg.$eval('#tnow',e=>e.offsetHeight);
+ await pg.evaluate(()=>document.querySelector('.card.night input[data-k="n2-0"]').scrollIntoView({block:'center'}));
+ const u0=await pg.$eval('.card.night h3',e=>e.getBoundingClientRect().top);
+ await pg.evaluate(()=>document.querySelector('.card.night input[data-k="n2-0"]').click()); await pg.waitForTimeout(100);
+ const u1=await pg.$eval('.card.night h3',e=>e.getBoundingClientRect().top), hN1=await pg.$eval('#tnow',e=>e.offsetHeight);
+ ok(hN1<hN0,'now card shrank ('+hN0+'→'+hN1+')');
+ ok(Math.abs(u1-u0)<2,'night card stays put when Now card shrinks, no anchoring (moved '+(u1-u0).toFixed(1)+'px)');
+ all.push(...errs); await b.close();
  // edges
  for(const t of ['2026-12-11T20:00:00','2027-01-10T21:00:00','2027-01-10T09:00:00']){({b,pg,errs}=await open(t));
    ok(await pg.$('#v-today .card')!==null,t+' renders'); all.push(...errs); await b.close();}
