@@ -186,6 +186,20 @@ body.dark .fast{background:#2e2818}body.dark .fast.on{background:var(--done)}bod
 .zk .cnt:active{transform:scale(.92)}
 .zk.ok .cnt{background:radial-gradient(circle at 30% 30%,#e3c27a,#b8892f)}
 .zk.ok .zz{opacity:.7}
+/* سطر واحد لكل عمل + طيّ المنجز */
+ul.tasks{display:flex;flex-direction:column}
+ul.tasks>li.done{order:90}
+ul.tasks>li.fold{order:80;display:none;text-align:center;color:var(--green);font-size:.85em;padding:6px 0;cursor:pointer;border-bottom:0;border-top:1px dashed var(--line);-webkit-tap-highlight-color:transparent}
+ul.tasks>li.fold.on{display:block}
+ul.tasks:not(.showdone)>li.done{display:none}
+ul.tasks li.t1{padding:6px 0}
+.row details.tx{flex:1;min-width:0;margin:0}
+.row details.tx>summary{color:var(--ink);font-size:1em;line-height:1.6;padding-top:3px;display:block}
+.row details.tx>summary::-webkit-details-marker{display:none}
+.row details.tx>summary::before{content:none}
+.row details.tx>summary::after{content:" ▾";color:var(--muted);font-size:.75em}
+.row details.tx[open]>summary::after{content:" ▴"}
+.det .pg{margin-bottom:4px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 a.bk{color:var(--green2);text-decoration:none;background:#eef6f1;border-radius:999px;padding:0 8px;white-space:nowrap}
 body.dark a.bk{background:#1c2f27}
@@ -669,22 +683,28 @@ const isFri = n => dateOf(n).getDay()===5;
 /* ===================== RENDER HELPERS ===================== */
 function taskHTML(it,key){
   const done = st.done[key];
-  let det = it.d||'';
+  let det = it.ref?`<div class="pg">${bookLink(it.ref)}</div>`:'';
+  det += it.d||'';
   if(it.dua) det += `<div class="dua">${DUAS[it.dua].txt}</div>`;
   if(it.big) det += `<p><a href="#" onclick="go('big','${it.big}');return false">← افتح الطريقة كاملة</a></p>`;
   const im = it.img || (it.dua&&IMG[it.dua]) || (TIMG.find(([s])=>it.t.startsWith(s))||[])[1];
   if(im) det += imgBtn(im);
-  const ref = bookLink(it.ref);
   const core = it.core?' <span class="badge r">أساسي</span>':'';
-  return `<li class="${done?'done':''}"><div class="row"><input type="checkbox" data-k="${key}" ${done?'checked':''}>
-  <div style="flex:1"><span class="tt">${it.t}</span>${core}${ref}
-  ${det?`<details><summary>الطريقة / النص</summary><div class="det">${det}</div></details>`:''}</div></div></li>`;
+  return `<li class="t1 ${done?'done':''}"><div class="row"><input type="checkbox" data-k="${key}" ${done?'checked':''}>
+  <details class="tx"><summary><span class="tt">${it.t}</span>${core}</summary><div class="det">${det||'<span class="muted">لا نصّ إضافي.</span>'}</div></details></div></li>`;
 }
+/* طيّ المنجز: سطر في آخر كل قائمة يعدّ المنجز ويُظهره/يخفيه — بلا إعادة رسم */
+const ulTasks = inner => `<ul class="tasks">${inner}${foldLi()}</ul>`;
+function foldLi(){return '<li class="fold" onclick="foldToggle(this)"></li>';}
+function refreshFolds(root=document){root.querySelectorAll('ul.tasks').forEach(ul=>{const f=ul.querySelector(':scope>li.fold');if(!f)return;
+  const n=ul.querySelectorAll(':scope>li.done').length;if(!n)ul.classList.remove('showdone');f.classList.toggle('on',n>0);
+  f.textContent=ul.classList.contains('showdone')?'▴ إخفاء المنجز':`✓ أنجزت ${AR(n)} — اضغط لعرضها`;});}
+function foldToggle(li){li.parentElement.classList.toggle('showdone');refreshFolds(li.parentElement.parentElement);}
 /* «ركعتا الليلة» في قائمة يوم n = الليلة n، وهي تبدأ من مغرب اليوم الذي قبله */
 function commonItems(n){const L=COMMON.slice();const e=dateOf(n);e.setDate(e.getDate()-1);
   L[1]={...COMMON[1],img:[7],t:`ركعتا الليلة ${AR(n)} (من الستين ركعة) <span class="opt">— ليلة ${WD[dateOf(n).getDay()]}، من مغرب ${fmt(e)}</span>`};return L;}
 /* قائمة أعمال النهار: بدون «ركعتا الليلة» (مكانها بطاقة الليلة)، مع إبقاء المفاتيح كما هي */
-function commonList(n){return `<ul class="tasks">${commonItems(n).map((it,i)=>i===1?'':taskHTML(it,`c${n}-${i}`)).join('')}</ul>`;}
+function commonList(n){return ulTasks(commonItems(n).map((it,i)=>i===1?'':taskHTML(it,`c${n}-${i}`)).join(''));}
 /* الصوم: كل خانات صوم اليوم مرتبطة؛ تأشير واحدة يؤشّر الجميع */
 function fastKeys(n){const k=[`c${n}-0`];
   (DAYS[n]?.items||[]).forEach((it,j)=>{if(it.t.startsWith('صوم'))k.push(`d${n}-${j}`);});
@@ -693,7 +713,7 @@ function fastKeys(n){const k=[`c${n}-0`];
   return k;}
 function fastDayOf(key){for(let n=1;n<=30;n++)if(fastKeys(n).includes(key))return n;return 0;}
 function setFast(n,on){fastKeys(n).forEach(k=>{if(on)st.done[k]=1;else delete st.done[k];});save();}
-function list(items,prefix){return `<ul class="tasks">${items.map((it,i)=>taskHTML(it,prefix+'-'+i)).join('')}</ul>`;}
+function list(items,prefix){return ulTasks(items.map((it,i)=>taskHTML(it,prefix+'-'+i)).join(''));}
 function badges(arr,cls=''){return (arr||[]).map(b=>`<span class="badge ${cls}">${b}</span>`).join('');}
 
 function nightBlock(n){
@@ -703,7 +723,7 @@ function nightBlock(n){
   <div class="muted">ليلة ${WD[dateOf(n).getDay()]} — تبدأ من مغرب ${fmt(eve)}</div>
   ${rg?`<div class="note"><b>الليلة ليلة الرغائب</b> (أول ليلة جمعة من رجب).</div>`+list(RAGHAIB,'r'+n):''}
   ${list(N.items,'n'+n)}${imgBtn(BLOCKIMG['n'+n],'📄 صفحات الكتيّب لهذه الليلة')}
-  <b>ومن أعمال كل ليلة:</b><ul class="tasks">${taskHTML(commonItems(n)[1],`c${n}-1`)}</ul></div>`;
+  <b>ومن أعمال كل ليلة:</b>${ulTasks(taskHTML(commonItems(n)[1],`c${n}-1`))}</div>`;
 }
 function dayBlock(n){
   const D = DAYS[n]||{items:[]}; const fri=isFri(n);
@@ -741,7 +761,7 @@ function fastBtn(n){const k=`c${n}-0`,on=!!st.done[k];
   <small>${c===0?'لم تسجّل صوماً بعد':c===1?'صمت يوماً واحداً هذا الشهر':c===2?'صمت يومين هذا الشهر':'صمت '+AR(c)+(c<=10?' أيام':' يوماً')+' هذا الشهر'}${on?' · ثوابه في بطاقة النهار أدناه':''}</small></span></button>
   ${on?'':`<div class="muted" style="margin-top:4px">لم تستطع الصوم؟ تصدّق برغيف، أو سبّح «تسبيح بدل الصوم» ١٠٠ مرة (في أذكار اليوم) ${bookLink(22)}</div>`}`;}
 function toggleFast(n){const on=!st.done[`c${n}-0`]; setFast(n,on); if(on)vib([50,40,90]);
-  const y=window.scrollY; renderToday(); window.scrollTo(0,y);}
+  const y=window.scrollY; renderToday(); refreshFolds(); window.scrollTo(0,y);}
 function renderToday(){
   const i = todayIndex(); const el=document.getElementById('v-today');
   let h='';
@@ -1049,7 +1069,7 @@ function stepsHTML(id,open=true){
 function stepsReset(id){if(!confirm('تصفير هذه القائمة وعدّاداتها؟'))return;stepList(id).forEach(x=>{delete st.done[x.key];delete st.cnt[x.key];});save();refreshViews();}
 function stepsToday(i,night){const r=[];if(i===15)r.push('umdawud');if(night===27)r.push('mabathN');if(i===27)r.push('mabathD');return r.map(x=>stepsHTML(x)).join('');}
 function refreshViews(){const on=id=>document.getElementById(id).classList.contains('on');
-  if(on('v-today'))renderToday(); if(on('v-big'))renderBig(); if(on('v-day'))renderDay(); if(on('v-daily'))renderDaily(); if(on('v-missed'))renderMissed(); if(on('v-count'))renderCount();}
+  if(on('v-today'))renderToday(); if(on('v-big'))renderBig(); if(on('v-day'))renderDay(); if(on('v-daily'))renderDaily(); if(on('v-missed'))renderMissed(); if(on('v-count'))renderCount();refreshFolds();}
 
 /* ===== تنبيهات المواقيت ===== */
 function lk(t,v,a){return ` <a href="#" onclick="go('${v}','${a}');return false">${t}</a>`;}
@@ -1102,8 +1122,8 @@ function renderMissed(){
     if(!sp.length&&!cm.length&&!dz.length) continue;
     tot+=sp.length;
     body+=`<div class="card"><h3>يوم ${AR(n)} — ${fmt(dateOf(n))} ${sp.length?`<span class="badge r">${AR(sp.length)} عمل خاص</span>`:''}</h3>
-    ${sp.length?`<ul class="tasks">${sp.map(([w,k,it])=>taskHTML({...it,t:(w==='n'?'🌙 ':'☀️ ')+it.t},k)).join('')}</ul>`:''}
-    ${cm.length?`<details><summary>من أعمال كل يوم: لم تُؤشَّر ${AR(cm.length)}</summary>${`<ul class="tasks">${cm.map(([k,it])=>taskHTML(it,k)).join('')}</ul>`}</details>`:''}
+    ${sp.length?ulTasks(sp.map(([w,k,it])=>taskHTML({...it,t:(w==='n'?'🌙 ':'☀️ ')+it.t},k)).join('')):''}
+    ${cm.length?`<details><summary>من أعمال كل يوم: لم تُؤشَّر ${AR(cm.length)}</summary>${ulTasks(cm.map(([k,it])=>taskHTML(it,k)).join(''))}</details>`:''}
     ${dz.length?`<div class="muted" style="margin-top:4px">📿 أذكار لم تكتمل: ${dz.map(x=>`<a href="#" onclick="fscOpen(${n},'${x.k}');return false">${x.t.replace(/<[^>]+>/g,'')} (${AR(st.cnt[dKey(n,x.k)]||0)}/${AR(x.g)})</a>`).join('، ')}</div>`:''}</div>`;
   }
   h+=`<div class="card hero"><b>ملخّص:</b> ${AR(tot)} عملاً خاصاً فاتك، وأيام صوم غير مؤشَّرة: ${AR(fasts.length)}.
@@ -1124,6 +1144,7 @@ function show(v,fromHist){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='month')renderMonth(); if(v==='today')renderToday(); if(v==='count')renderCount(); if(v==='missed')renderMissed();
   if(v==='day')renderDay(); if(v==='pages')renderPages(); if(v==='daily')renderDaily();
+  refreshFolds();
   window.scrollTo(0,0);
   const ab=document.querySelector('#tabs button.on'); if(ab) ab.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
 }
@@ -1135,7 +1156,7 @@ document.addEventListener('change',e=>{
     const fd=fastDayOf(k); if(fd){setFast(fd,e.target.checked);if(e.target.checked)vib([50,40,90]);const y=window.scrollY;refreshViews();window.scrollTo(0,y);return;}
     if(k.startsWith('s-')){const y=window.scrollY;refreshViews();window.scrollTo(0,y);return;}
     document.querySelectorAll(`input[data-k="${k}"]`).forEach(x=>{x.checked=e.target.checked;x.closest('li').classList.toggle('done',e.target.checked);});
-    if(e.target.checked)vib(15); updProg();
+    if(e.target.checked)vib(15); updProg(); refreshFolds();
   }
 });
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#duas-"]');if(a){e.preventDefault();go('duas',a.getAttribute('href').slice(6));}});
@@ -1239,7 +1260,7 @@ function applyPrefs(){document.body.style.fontSize=(18*st.fs)+'px';document.body
 function fsz(d){st.fs=Math.max(.8,Math.min(1.6,Math.round((st.fs+d*.1)*10)/10));save();applyPrefs();}
 function dark(){st.dark=!st.dark;save();applyPrefs();}
 window.addEventListener('scroll',()=>{document.getElementById('totop').classList.toggle('on',window.scrollY>500);},{passive:true});
-function renderAll(){applyPrefs();if(document.getElementById('v-missed').classList.contains('on'))renderMissed();renderToday();renderMonth();renderDaily();renderDuas();renderBig();renderPages();renderCount();}
+function renderAll(){applyPrefs();if(document.getElementById('v-missed').classList.contains('on'))renderMissed();renderToday();renderMonth();renderDaily();renderDuas();renderBig();renderPages();renderCount();refreshFolds();}
 try{history.replaceState({v:'today'},'');}catch(e){}
 renderAll();
 /* عند العودة للموقع بعد الساعة ٦ صباحاً يتحدّث «اليوم» تلقائياً */
