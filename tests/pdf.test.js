@@ -1,0 +1,26 @@
+const {open,ok,done}=require('./_h');
+(async()=>{let all=[];
+ let {b,pg,errs}=await open('2026-12-12T10:00:00');
+ await pg.evaluate(()=>pvBook(19)); await pg.waitForFunction(()=>document.getElementById('pvI').src.startsWith('blob:')&&document.getElementById('pvI').complete,null,{timeout:15000});
+ const w0=await pg.$eval('#pvI',i=>i.naturalWidth), dpr=await pg.evaluate(()=>devicePixelRatio), base=await pg.evaluate(()=>pvBase());
+ ok(w0>=base*dpr*0.95,'book page drawn from PDF at screen resolution ('+w0+'px for '+base+'×'+dpr+')');
+ ok(/ص ١٩/.test(await pg.textContent('#pvT')),'title still page 19');
+ await pg.evaluate(()=>{pvZ(1);pvZ(1);pvZ(1);}); await pg.waitForTimeout(1500);
+ const w1=await pg.$eval('#pvI',i=>i.naturalWidth); ok(w1>w0*1.8,'re-drawn sharper after zoom ('+w0+'→'+w1+')');
+ await pg.evaluate(()=>pvGo(1)); await pg.waitForFunction(()=>/٢٠/.test(document.getElementById('pvT').textContent)&&document.getElementById('pvI').src.startsWith('blob:'),null,{timeout:15000});
+ ok(true,'next page renders');
+ await pg.evaluate(()=>pvClose()); await pg.evaluate(()=>pv([20,21],0));
+ ok(!(await pg.$eval('#pvI',i=>i.getAttribute('src')||'')),'reopened viewer does not show the previous page');
+ await pg.waitForFunction(()=>pvCache['20']&&document.getElementById('pvI').src===pvCache['20'].src&&pvCache['20'].src.startsWith('blob:'),null,{timeout:15000});
+ ok(true,'booklet page renders from PDF'); await pg.waitForTimeout(400);
+ ok(await pg.$eval('#pvL',e=>e.getBoundingClientRect().height<60),'loading label on one line');
+ await pg.screenshot({path:'/tmp/claude-0/s/748683000675/scratchpad/pdf1.png'});
+ await pg.evaluate(()=>pvClose()); await pg.click('#tabs button[data-v=pages]'); await pg.click('#dlBook');
+ await pg.waitForFunction(()=>/✓/.test(document.getElementById('dlBook').textContent),null,{timeout:20000}); ok(true,'download button finishes: '+await pg.textContent('#dlBook'));
+ all.push(...errs); await b.close();
+ // fallback to images when the PDF library cannot load
+ ({b,pg,errs}=await open('2026-12-12T10:00:00',{block:/lib\/pdf\.min\.js/}));
+ await pg.evaluate(()=>pvBook(19)); await pg.waitForFunction(()=>/img\/m-019\.jpg$/.test(document.getElementById('pvI').src),null,{timeout:15000});
+ ok(true,'falls back to page image when PDF library fails');
+ all.push(...errs.filter(e=>!/pdf\.min\.js|Failed to fetch|dynamically imported|ERR_FAILED/i.test(e))); await b.close();
+ done(all);})();

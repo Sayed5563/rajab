@@ -110,7 +110,7 @@ h2[id]{scroll-margin-top:64px}
 .pvbody{flex:1;overflow:auto;padding:0 4px 20px;-webkit-overflow-scrolling:touch;direction:ltr;overscroll-behavior:contain;touch-action:pan-x pan-y}
 .pvbody img{display:block;margin:0 auto;width:min(100%,900px);max-width:none;border-radius:6px;background:#fff;will-change:transform;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pv{touch-action:pan-x pan-y}
-.pvload{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;background:#000a;padding:10px 18px;border-radius:999px;pointer-events:none}
+.pvload{white-space:nowrap;display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;background:#000a;padding:10px 18px;border-radius:999px;pointer-events:none}
 .pvload::before{content:'';display:inline-block;width:14px;height:14px;margin-left:8px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;vertical-align:middle;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .pv.loading .pvload,.pv.err .pvload{display:block}
@@ -1201,16 +1201,16 @@ function msg(h){const b=document.getElementById('msgBox');if(!h){b.style.display
 document.getElementById('exp').onclick=()=>{msg('انسخ هذا النص واحفظه في ملاحظة، ثم الصقه في الجهاز الآخر:<textarea id="expT" readonly style="width:100%;height:90px;margin-top:8px;font-size:14px" dir="ltr"></textarea><button class="btn" id="cpy">نسخ</button>');const t=document.getElementById('expT');t.value=JSON.stringify(st);document.getElementById('cpy').onclick=()=>{t.select();try{navigator.clipboard.writeText(t.value).then(()=>{document.getElementById('cpy').textContent='نُسخ ✓';},()=>document.execCommand('copy'));}catch(e){document.execCommand('copy');}};};
 document.getElementById('imp').onclick=()=>{msg('الصق نص التقدّم المحفوظ هنا:<textarea id="impT" style="width:100%;height:90px;margin-top:8px;font-size:16px" dir="ltr"></textarea><button class="btn" id="impGo">استيراد</button>');document.getElementById('impGo').onclick=()=>{try{const o=JSON.parse(document.getElementById('impT').value);if(typeof o!=='object'||!o)throw 0;o.done||={};o.cnt||={};o.start||=st.start;o.fs||=1;o.v||=2;st=o;sd.value=st.start;save();renderAll();msg('تم الاستيراد ✓');}catch(e){msg('النص غير صالح');}};};
 if(window.self!==window.top) document.querySelectorAll('.hostOff').forEach(b=>b.style.display='none');
-function dlBook(){const b=document.getElementById('dlBook');const all=[...BOOK,...PAGES.flatMap(([,a])=>a.map(x=>x[0]))];let k=0,bad=0,q=all.slice();b.disabled=true;
-  const one=()=>{const n=q.shift();if(n===undefined)return Promise.resolve();return fetch(imgSrc(n)).then(r=>{if(!r.ok)bad++;},()=>{bad++;}).then(()=>{k++;b.textContent=`جارٍ التحميل… ${AR(k)}/${AR(all.length)}`;}).then(one);};
-  Promise.all(Array.from({length:6},one)).then(()=>{const off=navigator.serviceWorker&&navigator.serviceWorker.controller;
-    b.textContent=bad?`حُمّل ${AR(k-bad)} وتعذّر ${AR(bad)} — اضغط للمحاولة مجدداً`:(off?'✓ حُفظ الكتاب على جهازك للاستخدام دون إنترنت':'✓ حُمّلت كل الصفحات — تفتح الآن بسرعة');b.disabled=!bad;});}
+function dlBook(){const b=document.getElementById('dlBook');const all=['pdf/book.pdf','pdf/booklet.pdf','lib/pdf.min.js','lib/pdf.worker.min.js'];let k=0,bad=0;b.disabled=true;
+  b.textContent='جارٍ التحميل…';
+  Promise.all(all.map(u=>fetch(u).then(r=>{if(!r.ok)bad++;return r.blob();},()=>{bad++;}).then(()=>{k++;b.textContent=`جارٍ التحميل… ${AR(k)}/${AR(all.length)}`;}))).then(()=>{const off=navigator.serviceWorker&&navigator.serviceWorker.controller;
+    b.textContent=bad?`تعذّر تحميل ${AR(bad)} — اضغط للمحاولة مجدداً`:(off?'✓ حُفظ الكتاب على جهازك للاستخدام دون إنترنت':'✓ حُمّل الكتاب — تفتح الصفحات الآن بسرعة');b.disabled=!bad;});}
 function renderPages(){
   const TOC=[['تقديم وفضل رجب',12],['الأعمال المشتركة للشهر',17],['الاستغفار والتهليل والتوحيد',19],['الصوم وبديله',21],['صلاة كل ليلة',25],['أدعية كل يوم',27],['الزيارة الرجبية',29],['ليلة الرغائب',32],['يوم الجمعة',37],['الليلة الأولى',39],['اليوم الأول',43],['دعاء اليوم الأول',46],['صلاة سلمان',52],['الأيام ٢–١٢',54],['الليالي البيض',61],['ليلة النصف',65],['يوم النصف',67],['عمل أم داود',71],['الأيام ١٦–٢٦',77],['ليلة المبعث',85],['يوم المبعث',90],['تدارك ما فات',104],['وداع الشهر',108]];
   let h=`<h2>📖 كتاب «مناهل الرجاء — أعمال شهر رجب»</h2>
   <div class="card"><p class="muted">صفحات الكتاب كاملة (ص ٤–١١١). اختر موضوعاً، ثم اسحب يميناً ويساراً للتنقّل. وبجانب كل عمل في الموقع زر «📖 ص» يفتح صفحته مباشرة.</p>
   <div class="toc">${TOC.map(([t,p])=>`<a href="#" onclick="pvBook(${p});return false">${t} <small>${AR(p)}</small></a>`).join('')}</div>
-  <button class="btn s" id="dlBook" onclick="dlBook()">⬇️ حمّل كل الصفحات مسبقاً (٢٠ ميغابايت)</button></div>
+  <button class="btn s" id="dlBook" onclick="dlBook()">⬇️ حمّل الكتاب والكتيّب مسبقاً (٥ ميغابايت)</button></div>
   <h2>صور صفحات الكتيّب</h2><p class="muted">من كتيّب «أين الرجبيون؟ — برنامج عبادي لشهر رجب» (تصميم وإعداد: نور الهدى زراقط)، النصّ فيه مشكول وبخط واضح. اضغط على أي صفحة لتكبيرها والتنقّل بينها.</p>`;
   for(const [g,arr] of PAGES){ const all=arr.map(x=>x[0]);
     h+=`<h3>${g}</h3><div class="thumbs">${arr.map(([n,c],j)=>`<figure onclick='pv(${JSON.stringify(all)},${j})'><img loading="lazy" src="${imgSrc(n)}" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('')}</div>`;}
@@ -1220,7 +1220,38 @@ function renderPages(){
 let PV={l:[],i:0}, PZ=1, pvTok=0;
 const $=id=>document.getElementById(id);
 const pvCache={};
-function pvPre(n){const s=imgSrc(n);if(!pvCache[s]){const p=new Image();p.decoding='async';p.src=s;pvCache[s]=p;}return pvCache[s];}
+/* ===== رسم الصفحات من ملف PDF مباشرة — واضحة مثل قارئ PDF، وتُعاد بدقة أعلى عند التكبير ===== */
+const PDFS={m:{url:'pdf/book.pdf',off:2},p:{url:'pdf/booklet.pdf',off:0}};
+const CROP={"m":{"1":[0.0,0.0,1.0,1.0],"3":[0.318,0.439,0.34,0.134],"5":[0.131,0.333,0.718,0.456],"7":[0.173,0.287,0.64,0.506],"8":[0.136,0.043,0.738,0.9],"9":[0.121,0.097,0.738,0.844],"10":[0.141,0.097,0.733,0.844],"11":[0.121,0.097,0.738,0.844],"12":[0.136,0.097,0.738,0.844],"13":[0.121,0.102,0.738,0.668],"14":[0.134,0.045,0.816,0.909],"15":[0.056,0.045,0.805,0.909],"16":[0.365,0.045,0.578,0.909],"17":[0.056,0.045,0.805,0.909],"18":[0.134,0.045,0.816,0.909],"19":[0.06,0.045,0.645,0.909],"20":[0.134,0.045,0.816,0.909],"21":[0.056,0.045,0.805,0.909],"22":[0.134,0.045,0.816,0.909],"23":[0.056,0.045,0.805,0.909],"24":[0.134,0.045,0.816,0.909],"25":[0.056,0.045,0.805,0.909],"26":[0.134,0.045,0.816,0.909],"27":[0.056,0.045,0.805,0.909],"28":[0.134,0.045,0.816,0.909],"29":[0.056,0.045,0.805,0.909],"30":[0.134,0.045,0.816,0.909],"31":[0.056,0.045,0.805,0.909],"32":[0.134,0.045,0.816,0.909],"33":[0.056,0.045,0.805,0.909],"34":[0.134,0.045,0.816,0.909],"35":[0.056,0.045,0.805,0.909],"36":[0.134,0.045,0.816,0.909],"37":[0.056,0.045,0.805,0.909],"38":[0.139,0.045,0.811,0.909],"39":[0.056,0.045,0.805,0.909],"40":[0.219,0.045,0.728,0.909],"41":[0.056,0.045,0.805,0.909],"42":[0.134,0.045,0.816,0.909],"43":[0.056,0.045,0.805,0.909],"44":[0.4,0.045,0.542,0.909],"45":[0.056,0.045,0.805,0.909],"46":[0.134,0.045,0.816,0.909],"47":[0.056,0.045,0.805,0.909],"48":[0.134,0.045,0.816,0.909],"49":[0.056,0.045,0.805,0.909],"50":[0.134,0.045,0.816,0.909],"51":[0.056,0.045,0.805,0.909],"52":[0.134,0.045,0.816,0.909],"53":[0.056,0.045,0.805,0.909],"54":[0.134,0.045,0.816,0.909],"55":[0.056,0.045,0.805,0.909],"56":[0.134,0.045,0.816,0.909],"57":[0.056,0.045,0.805,0.909],"58":[0.134,0.045,0.816,0.909],"59":[0.056,0.045,0.805,0.909],"60":[0.134,0.045,0.816,0.909],"61":[0.056,0.045,0.805,0.909],"62":[0.134,0.045,0.816,0.909],"63":[0.056,0.045,0.805,0.909],"64":[0.134,0.045,0.816,0.909],"65":[0.056,0.045,0.805,0.909],"66":[0.134,0.045,0.816,0.909],"67":[0.056,0.045,0.805,0.909],"68":[0.134,0.045,0.816,0.909],"69":[0.056,0.045,0.805,0.909],"70":[0.134,0.045,0.816,0.909],"71":[0.056,0.045,0.805,0.909],"72":[0.134,0.045,0.816,0.909],"73":[0.056,0.045,0.805,0.909],"74":[0.134,0.045,0.816,0.909],"75":[0.056,0.045,0.805,0.909],"76":[0.134,0.045,0.816,0.909],"77":[0.056,0.045,0.805,0.909],"78":[0.134,0.045,0.816,0.909],"79":[0.056,0.045,0.805,0.909],"80":[0.134,0.045,0.816,0.909],"81":[0.056,0.045,0.805,0.909],"82":[0.134,0.045,0.816,0.909],"83":[0.056,0.045,0.805,0.909],"84":[0.134,0.045,0.816,0.909],"85":[0.056,0.045,0.805,0.909],"86":[0.134,0.045,0.816,0.909],"87":[0.056,0.045,0.805,0.909],"88":[0.134,0.045,0.816,0.909],"89":[0.056,0.045,0.805,0.909],"90":[0.134,0.045,0.816,0.909],"91":[0.056,0.045,0.811,0.909],"92":[0.134,0.045,0.816,0.909],"93":[0.056,0.045,0.805,0.909],"94":[0.134,0.045,0.816,0.909],"95":[0.056,0.045,0.805,0.909],"96":[0.134,0.045,0.816,0.909],"97":[0.056,0.045,0.805,0.909],"98":[0.134,0.045,0.816,0.909],"99":[0.056,0.045,0.805,0.909],"100":[0.134,0.045,0.816,0.909],"101":[0.056,0.045,0.805,0.909],"102":[0.134,0.045,0.816,0.909],"103":[0.056,0.045,0.805,0.909],"104":[0.134,0.045,0.816,0.909],"105":[0.056,0.045,0.805,0.909],"106":[0.134,0.045,0.816,0.909],"107":[0.056,0.045,0.811,0.909],"108":[0.134,0.045,0.816,0.909],"109":[0.056,0.045,0.805,0.909],"110":[0.134,0.045,0.816,0.909],"111":[0.056,0.045,0.805,0.909],"112":[0.134,0.045,0.816,0.909],"113":[0.056,0.045,0.805,0.909],"114":[0.134,0.045,0.816,0.909],"116":[0.0,0.0,1.0,1.0]},"p":{"1":[0.0,0.0,1.0,1.0],"2":[0.011,0.0,0.973,1.0],"3":[0.011,0.0,0.973,1.0],"4":[0.011,0.0,0.973,1.0],"5":[0.0,0.0,1.0,1.0],"6":[0.011,0.0,0.973,1.0],"7":[0.011,0.0,0.973,1.0],"8":[0.011,0.0,0.973,1.0],"9":[0.011,0.0,0.973,1.0],"10":[0.011,0.0,0.973,1.0],"11":[0.011,0.0,0.973,1.0],"12":[0.011,0.0,0.973,1.0],"13":[0.011,0.0,0.973,1.0],"14":[0.011,0.0,0.973,1.0],"15":[0.011,0.0,0.973,1.0],"16":[0.011,0.0,0.973,1.0],"17":[0.011,0.0,0.973,1.0],"18":[0.011,0.0,0.973,1.0],"19":[0.0,0.0,1.0,1.0],"20":[0.011,0.0,0.973,1.0],"21":[0.011,0.0,0.973,1.0],"22":[0.011,0.0,0.973,1.0],"23":[0.011,0.0,0.973,1.0],"24":[0.011,0.0,0.973,1.0],"25":[0.011,0.0,0.973,1.0],"26":[0.011,0.0,0.973,1.0],"27":[0.011,0.0,0.973,1.0],"28":[0.011,0.0,0.973,1.0],"29":[0.011,0.0,0.973,1.0],"30":[0.011,0.0,0.973,1.0],"31":[0.011,0.0,0.973,1.0],"32":[0.011,0.0,0.973,1.0],"33":[0.011,0.0,0.973,1.0],"34":[0.011,0.0,0.973,1.0],"35":[0.0,0.0,1.0,1.0]}}; /* حدود النص في كل صفحة (بلا الهوامش البيضاء) */
+let pdfLib=null, pdfBad=false; const pdfDocs={};
+function pdfjs(){return pdfLib||(pdfLib=import('./lib/pdf.min.js').then(m=>{m.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',location.href).href;return m;}));}
+function pdfDoc(kind){return pdfDocs[kind]||(pdfDocs[kind]=pdfjs().then(m=>m.getDocument({url:PDFS[kind].url,isEvalSupported:false,disableRange:true,disableStream:true}).promise));}
+async function renderPage(n,cssW){
+  if(pdfBad)throw new Error('pdf off');
+  const kind=typeof n==='string'?'m':'p', no=typeof n==='string'?+n.slice(1):n;
+  const page=await (await pdfDoc(kind)).getPage(no+PDFS[kind].off);
+  const v1=page.getViewport({scale:1}), c0=CROP[kind][no+PDFS[kind].off]||[0,0,1,1];
+  const px=Math.min(4096,Math.round(cssW*(window.devicePixelRatio||1))), sc=px/(v1.width*c0[2]);
+  const vp=page.getViewport({scale:sc,offsetX:-c0[0]*v1.width*sc,offsetY:-c0[1]*v1.height*sc});
+  const cv=document.createElement('canvas');cv.width=px;cv.height=Math.round(v1.height*c0[3]*sc);
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=cv.height=0;
+  return {url:URL.createObjectURL(blob),w:cssW};
+}
+const pvKeys=[];
+function pvPre(n){const key=String(n);if(pvCache[key])return pvCache[key];
+  const p=new Image();p.decoding='async';pvCache[key]=p;pvKeys.push(key);
+  while(pvKeys.length>10){const k=pvKeys.shift(),o=pvCache[k];if(o&&o.src.startsWith('blob:')&&$('pvI').src!==o.src)URL.revokeObjectURL(o.src);delete pvCache[k];}
+  const w=pvBase();
+  renderPage(n,w).then(r=>{p.dataset.w=r.w;p.src=r.url;}).catch(e=>{if(!/pdf off/.test(e.message)){pdfBad=true;}p.src=imgSrc(n);});
+  return p;}
+/* بعد التكبير: أعد رسم الصفحة بدقة تناسب التكبير (بلا تحريك) */
+let pvSharpT=0;
+function pvSharpen(){clearTimeout(pvSharpT);pvSharpT=setTimeout(()=>{const n=PV.l[PV.i],key=String(n),p=pvCache[key],im=$('pvI');
+  if(!p||pdfBad||!p.src.startsWith('blob:'))return;const need=pvBase()*PZ;if(need<=(+p.dataset.w||0)*1.05)return;const tok=pvTok;
+  renderPage(n,need).then(r=>{if(tok!==pvTok){URL.revokeObjectURL(r.url);return;}const old=p.src;p.dataset.w=r.w;p.src=r.url;
+    const t=new Image();t.onload=()=>{if(tok===pvTok&&im.src===old){im.src=r.url;}URL.revokeObjectURL(old);};t.src=r.url;}).catch(()=>{});},300);}
 function pv(l,i){PV={l,i};PZ=1;pvApplyZ();const o=$('pv');o.classList.add('on');document.body.style.overflow='hidden';ovPush('pv');pvShow(0);}
 function pvBase(){const b=document.querySelector('#pv .pvbody');return Math.min(b.clientWidth-8,900);}
 function pvApplyZ(){const im=$('pvI');im.style.width=PZ>1?(pvBase()*PZ)+'px':'';$('pv').classList.toggle('z',PZ>1);}
@@ -1230,7 +1261,7 @@ function pvSetZ(z,cx,cy){const b=document.querySelector('#pv .pvbody'),r=b.getBo
   if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
   const im=$('pvI'),w0=im.offsetWidth,ox=cx-r.left,oy=cy-r.top,px=b.scrollLeft+ox,py=b.scrollTop+oy;
   PZ=z; pvApplyZ(); const k=im.offsetWidth/w0;
-  b.scrollLeft=px*k-ox; b.scrollTop=py*k-oy;}
+  b.scrollLeft=px*k-ox; b.scrollTop=py*k-oy; pvSharpen();}
 function pvZ(d){pvSetZ(d<-5?1:Math.round((PZ+d*.5)*10)/10);}
 function pvShow(dir){
   const n=PV.l[PV.i],im=$('pvI'),o=$('pv'),b=document.querySelector('#pv .pvbody'),tok=++pvTok,W=window.innerWidth;
@@ -1243,7 +1274,7 @@ function pvShow(dir){
   const load=ready()?Promise.resolve(true):new Promise(r=>{pre.addEventListener('load',()=>r(true),{once:true});pre.addEventListener('error',()=>r(false),{once:true});});
   const lt=setTimeout(()=>{if(tok===pvTok&&!ready())o.classList.add('loading');},140);
   Promise.all([out,load]).then(([,ok])=>{clearTimeout(lt);if(tok!==pvTok)return;o.classList.remove('loading');
-    if(!ok){o.classList.add('err');$('pvL').textContent='تعذّر تحميل الصفحة — تحقّق من الاتصال';delete pvCache[imgSrc(n)];}
+    if(!ok){o.classList.add('err');$('pvL').textContent='تعذّر تحميل الصفحة — تحقّق من الاتصال';delete pvCache[String(n)];}
     const sw=()=>{if(tok!==pvTok)return;
       if(PZ>1){PZ=1;pvApplyZ();}
       im.style.transition='none';im.style.transform=dir?`translateX(${-dir*W*.35}px)`:'';im.style.opacity=dir?'0':'';
@@ -1254,7 +1285,7 @@ function pvShow(dir){
 }
 function pvGo(d){const j=Math.max(0,Math.min(PV.l.length-1,PV.i+d));if(j===PV.i){pvBounce();return;}PV.i=j;pvShow(d);}
 function pvBounce(){const im=$('pvI');im.style.transition='transform .2s';im.style.transform='';}
-function pvCloseNow(){pvTok++;PZ=1;pvApplyZ();const im=$('pvI');im.style.transform='';im.style.opacity='';$('pv').classList.remove('on','loading','err');if(!$('fsc').classList.contains('on'))document.body.style.overflow='';}
+function pvCloseNow(){pvTok++;PZ=1;pvApplyZ();const im=$('pvI');im.removeAttribute('src');im.style.transform='';im.style.opacity='';$('pv').classList.remove('on','loading','err');if(!$('fsc').classList.contains('on'))document.body.style.overflow='';}
 function pvClose(){ovPop('pv',pvCloseNow);}
 document.addEventListener('keydown',e=>{if(!$('pv').classList.contains('on'))return;if(e.key==='Escape')pvClose();if(e.key==='ArrowLeft')pvGo(1);if(e.key==='ArrowRight')pvGo(-1);if(e.key==='+'||e.key==='=')pvZ(1);if(e.key==='-')pvZ(-1);});
 (()=>{const o=$('pv'),b=o.querySelector('.pvbody'),im=$('pvI');let t0=null,pin=null,lastTap=0,lastTouch=0;
