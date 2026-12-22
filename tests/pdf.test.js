@@ -15,7 +15,7 @@ const {open,ok,done}=require('./_h');
  ok(true,'booklet page renders from PDF'); await pg.waitForTimeout(400);
  ok(await pg.$eval('#pvL',e=>e.getBoundingClientRect().height<60),'loading label on one line');
  await pg.screenshot({path:'/tmp/claude-0/s/748683000675/scratchpad/pdf1.png'});
- await pg.evaluate(()=>pvClose()); await pg.click('#tabs button[data-v=pages]'); await pg.click('#dlBook');
+ await pg.evaluate(()=>pvClose()); await pg.evaluate(()=>show('pages')); await pg.click('#dlBook');
  await pg.waitForFunction(()=>/✓/.test(document.getElementById('dlBook').textContent),null,{timeout:20000}); ok(true,'download button finishes: '+await pg.textContent('#dlBook'));
  all.push(...errs); await b.close();
  // fallback to images when the PDF library cannot load
