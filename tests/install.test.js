@@ -1,0 +1,23 @@
+// Install question: Android prompt, iPhone steps, More entry, never inside the installed app
+const {open,ok,done}=require('./_h');const SHOT=process.env.SHOT,T='2026-12-22T10:00:00';
+const on=(pg,i='#ins')=>pg.isVisible(i),shot=(pg,n)=>SHOT?pg.screenshot({path:SHOT+n+'.png'}):0;
+const fire=(pg,out)=>pg.evaluate(o=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.P=(window.P||0)+1;return Promise.resolve();};e.userChoice=Promise.resolve({outcome:o});window.dispatchEvent(e);},out);
+(async()=>{const E=[];
+ let {b,pg,errs}=await open(T,{fresh:true});
+ await fire(pg,'accepted');ok(await on(pg,'#ob')&&!await on(pg),'questions come first on Android');
+ await pg.click('.oc:nth-of-type(1)');for(let i=0;i<3;i++)await pg.click('#obN');
+ ok(await on(pg)&&/هل تريد تنزيل/.test(await pg.innerText('#ins')),'then asks to install');await shot(pg,'i1');
+ await pg.click('text=نعم، نزّله');await pg.waitForTimeout(100);ok(await pg.evaluate(()=>window.P===1)&&/يجري التنزيل/.test(await pg.innerText('#ins')),'yes opens the phone prompt');
+ await pg.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));ok(/تم التنزيل/.test(await pg.innerText('#ins')),'says where to find it');
+ await pg.click('text=حسناً');ok(!await on(pg)&&await on(pg,'#v-today'),'closes to Today');E.push(...errs);await b.close();
+ ({b,pg,errs}=await open(T));ok(!await on(pg),'no prompt available: no interruption');
+ await fire(pg,'dismissed');ok(await on(pg),'existing user asked');await pg.click('text=ليس الآن');ok(!await on(pg)&&!await on(pg,'#ob'),'not now');
+ await pg.reload();await pg.waitForTimeout(150);await fire(pg,'dismissed');ok(!await on(pg),'asked once only');
+ await pg.click('#tabs [data-v=more]');await pg.click('text=نزّل التطبيق على هاتفك');ok(await on(pg),'always in More');
+ await pg.click('text=نعم، نزّله');await pg.waitForTimeout(200);ok(!await on(pg)&&await on(pg,'#v-more'),'declining closes');
+ await pg.click('text=نزّل التطبيق على هاتفك');ok(/Chrome/.test(await pg.innerText('#ins')),'manual steps without a prompt');await pg.goBack();await pg.waitForTimeout(150);ok(!await on(pg)&&await on(pg,'#v-more'),'phone back closes');
+ E.push(...errs);await b.close();
+ ({b,pg,errs}=await open(T,{fresh:true,device:'iPhone 13'}));ok(await on(pg)&&/سفاري/.test(await pg.innerText('#ins')),'iPhone: steps first');await shot(pg,'i2');
+ await pg.click('text=أكمل في المتصفح');ok(!await on(pg)&&await on(pg,'#ob'),'then the questions');E.push(...errs);await b.close();
+ ({b,pg,errs}=await open(T,{fresh:true,device:'iPhone 13'}));await pg.addInitScript(()=>{Object.defineProperty(navigator,'standalone',{value:true});});await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.waitForTimeout(200);
+ ok(!await on(pg)&&await on(pg,'#ob'),'inside the installed app: only the questions');await pg.evaluate(()=>{obCloseNow();show('more');});ok(!await pg.$('#v-more .link'),'no install button inside the app');E.push(...errs);await b.close();done(E);})();

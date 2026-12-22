@@ -123,6 +123,10 @@ details.fin{margin-top:16px}details summary{cursor:pointer;color:var(--teal);fon
 .obz{display:flex;gap:10px}.obz button{flex:1;min-height:52px;border:0;border-radius:15px;background:var(--soft);font-weight:500}.obz button.on{background:#17617a;color:#fff}
 .ob footer{flex:none;display:flex;gap:10px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
 .ob footer button{min-height:54px}.ob .go1:disabled{opacity:.4}.ob .nx1{text-align:center;font-size:1em}
+.insc{text-align:center}.insc img{width:112px;height:112px;border-radius:26px;margin:12px auto 14px;display:block;box-shadow:0 6px 22px #0c173340}
+.insl{text-align:right;list-style:none;counter-reset:i;padding:0;margin:20px 0}.insl li{counter-increment:i;display:flex;gap:14px;align-items:center;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line)}
+.insl li::before{content:counter(i,arabic-indic);flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--teal);font-weight:600}
+.insl svg{width:22px;height:22px;vertical-align:-5px}
 .rd{z-index:80}.fsc{z-index:90}.pv{z-index:100}
 .rd.on,.fsc.on,.pv.on{display:flex}
 .rd.on{animation:rin .22s cubic-bezier(.2,.8,.3,1)}@keyframes rin{from{transform:translateY(24px);opacity:0}}
@@ -264,6 +268,7 @@ a.bk{text-decoration:none;background:var(--tint);color:var(--teal);border-radius
 </section>
 </main>
 <div id="ob" class="ob" role="dialog" aria-modal="true" aria-labelledby="obH"></div>
+<div id="ins" class="ob" role="dialog" aria-modal="true" aria-labelledby="insH"></div>
 <div id="rd" class="rd" role="dialog" aria-modal="true" aria-labelledby="rdT">
   <div class="rbar"><div class="rtop"><button onclick="rdClose()" aria-label="رجوع">✕</button><h2 id="rdT"></h2><button onclick="fsz(-1)" aria-label="تصغير الخط">أ−</button><button onclick="fsz(1)" aria-label="تكبير الخط">أ+</button></div>
   <div class="seg" id="rdS"><button data-t="text" onclick="rdTab('text')">النص</button><button data-t="page" onclick="rdTab('page')">صفحة الكتاب</button></div></div>
@@ -927,7 +932,7 @@ function renderDuas(){const S=Object.keys(DUAS).filter(k=>!LDUA_KEYS.includes(k)
 function renderBig(){$('v-big').innerHTML=BACK+`<h2>الأعمال الكبرى</h2>${rowsHTML(Object.keys(BIG).map(k=>'b:'+k))}`;}
 const BACK='<button class="back" onclick="show(\'more\')">→ المزيد</button>';
 function renderMore(){const L=[['big','الأعمال الكبرى','الرغائب، الأيام البيض، أم داود، المبعث'],['count','العدّادات','أذكار اليوم، مجموع الشهر، سبحة حرّة'],['missed','ما فاتني','أعمال الأيام الماضية التي لم تؤشّرها'],['pages','الكتاب','صفحات «مناهل الرجاء» والكتيّب كاملة'],['daily','أعمال على مدى الشهر','الألف استغفار، الستون ركعة، وغيرها'],['hide','إخفاء الأعمال','اختر ما يظهر في صفحة اليوم'],['help','الإعدادات','بداية الشهر، المغرب، حفظ التقدّم']];
-  $('v-more').innerHTML=`<h2>المزيد</h2><ul class="more">${L.map(([v,t,s])=>`<li><button onclick="show('${v}')"><b>${t}</b><small>${s}</small></button></li>`).join('')}</ul>
+  $('v-more').innerHTML=(canIns()?'<button class="link" onclick="insOpen(true)">نزّل التطبيق على هاتفك</button>':'')+`<h2>المزيد</h2><ul class="more">${L.map(([v,t,s])=>`<li><button onclick="show('${v}')"><b>${t}</b><small>${s}</small></button></li>`).join('')}</ul>
   <h3>العرض</h3><p><button class="btn o" onclick="dark();renderMore()">${st.dark?'الوضع الفاتح':'الوضع الداكن'}</button><button class="btn o" onclick="fsz(-1)">تصغير الخط</button><button class="btn o" onclick="fsz(1)">تكبير الخط</button></p>`;}
 function renderDaily(){
   $('v-daily').innerHTML=BACK+`<h2>أعمال على مدى الشهر</h2>
@@ -1390,6 +1395,29 @@ function setStart(v){const D=x=>{const [y,m,d]=x.split('-').map(Number);return D
   const mv=(o,re)=>Object.fromEntries(Object.entries(o).map(([a,b])=>[a.replace(re,(_,p,n,x)=>p+(+n+k)+x),b]));
   st.done=mv(st.done,/^(c|f|w|r|rt)(-?\d+)(-\d+)$/);st.cnt=mv(st.cnt,/^(d)(-?\d+)(_\w+)$/);
   for(let n=1;n<=30;n++)setFast(n,!!st.done[`c${n}-0`]);}
+/* ===== تنزيل التطبيق على الهاتف =====
+   أندرويد: المتصفح يعطينا نافذة التنزيل (beforeinstallprompt). آيفون: لا يسمح إلا بخطوات يدوية، ومساحته منفصلة عن المتصفح فنعرضها قبل الأسئلة. */
+let DIP=null,INS='';
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const canIns=()=>!isApp()&&window.self===window.top;
+const SHR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+function insOpen(by){INS=by?'by':'auto';st.inst=1;save();$('ins').classList.add('on');document.body.style.overflow='hidden';if(by)ovPush('ins');insDraw(DIP?'ask':isIOS?'ios':'man');}
+function insCloseNow(){INS='';$('ins').classList.remove('on');document.body.style.overflow='';if(!st.setup&&!OB)obOpen();}
+function insClose(){ovPop('ins',insCloseNow);}
+function insDraw(m){const W=t=>`<p>${t}</p>`,ol=L=>`<ol class="insl">${L.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>`,
+  T={ask:'هل تريد تنزيل التطبيق على هاتفك؟',ios:'ضع التطبيق على شاشة هاتفك',man:'ضع التطبيق على شاشة هاتفك',go:'يجري التنزيل الآن',ok:'تم التنزيل'}[m],
+  B={ask:W('تفتحه من أيقونته على شاشة الهاتف مثل أي تطبيق، ويعمل بلا إنترنت. مجاني وصغير الحجم.'),
+   ios:ol([`اضغط زر المشاركة ${SHR} في سفاري. إن لم تجده فاضغط ⋯ أولاً.`,'انزل واختر «إضافة إلى الشاشة الرئيسية».','اضغط «إضافة»، ثم افتح التطبيق من أيقونته.'])+(Object.keys(st.done).length?'<p class="muted">علاماتك لا تنتقل وحدها إلى التطبيق. انسخها قبل ذلك من «الإعدادات» بزر «نسخ تقدّمي»، ثم الصقها فيه.</p>':''),
+   man:ol(['افتح الموقع في متصفح Chrome.','اضغط ⋮ أعلى الشاشة.','اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'])+'<p class="muted">إن لم تجد الخيار فقد يكون التطبيق منزّلاً عندك، فابحث عن «أعمال رجب» بين تطبيقاتك.</p>',
+   go:W('خلال لحظات تجد أيقونة «أعمال رجب» على شاشة هاتفك أو بين تطبيقاتك.'),ok:W('افتح «أعمال رجب» من شاشة هاتفك أو من بين تطبيقاتك. إعداداتك وعلاماتك محفوظة فيه.')}[m];
+  $('ins').innerHTML=`<div class="in0 insc"><img src="icons/icon-192.png" alt="أيقونة أعمال رجب"><h2 id="insH" tabindex="-1">${T}</h2>${B}</div>
+   <footer>${m==='ask'?'<button class="nx1" onclick="insClose()">ليس الآن</button><button class="go1" onclick="insGo()">نعم، نزّله</button>':`<button class="go1" onclick="insClose()">${m==='ios'&&!st.setup?'أكمل في المتصفح':'حسناً'}</button>`}</footer>`;$('insH').focus();}
+async function insGo(){const p=DIP;if(!p)return insDraw('man');DIP=null;try{await p.prompt();const c=await p.userChoice;if(c.outcome==='accepted'){if(INS&&!$('ins').innerHTML.includes('تم التنزيل'))insDraw('go');}else insClose();}catch(e){insDraw('man');}}
+/* يُسأل مرة واحدة، ولا يقاطع القراءة */
+function insAsk(){if(DIP&&canIns()&&st.setup&&!st.inst&&!OB&&!RD&&!F&&curView==='today'&&!$('pv').classList.contains('on'))insOpen();}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;insAsk();});
+window.addEventListener('appinstalled',()=>{DIP=null;if(INS)insDraw('ok');});
 /* ===== أسئلة أول مرة ===== */
 let OB=null;
 const OBD=['2026-12-11','2026-12-12'];
@@ -1420,7 +1448,7 @@ function obDark(v){st.dark=v;save();applyPrefs();obDraw();}
 function obCancel(){ovPop('ob',obCloseNow);}
 function obGo(d){if(d>0&&!OB.s)return;if(OB.i+d<3){OB.i+=d;obDraw();$('obH').focus();return;}
   setStart(OB.s);st.mg=String(Math.floor(OB.m/60)).padStart(2,'0')+':'+String(OB.m%60).padStart(2,'0');st.setup=1;SEL=null;save();sd.value=st.start;mg.value=st.mg;lastIdx=todayIndex();lastEve=isEve();
-  const again=OB.again;ovPop('ob',obCloseNow);if(again)renderAll();else show('today',true);}
+  const again=OB.again;ovPop('ob',obCloseNow);if(again)renderAll();else{show('today',true);insAsk();}}
 /* ===== زر الرجوع في الهاتف يغلق النوافذ ويعود للتبويب السابق ===== */
 let curView='today';
 function hPush(s){try{history.pushState(s,'');}catch(e){}}
@@ -1431,6 +1459,7 @@ window.addEventListener('popstate',e=>{const s=e.state||{v:'today'};
   if($('fsc').classList.contains('on')&&s.ov!=='fsc')fscCloseNow();
   if(RD&&!['rd','pv','fsc'].includes(s.ov))rdCloseNow();
   if(OB&&OB.again&&s.ov!=='ob')obCloseNow();
+  if(INS==='by'&&s.ov!=='ins')insCloseNow();
   if(!s.ov&&s.v&&s.v!==curView)show(s.v,true);});
 function applyPrefs(){document.body.style.fontSize=(16*st.fs)+'px';document.body.classList.toggle('dark',!!st.dark);}
 function fsz(d){st.fs=Math.max(.8,Math.min(1.6,Math.round((st.fs+d*.1)*10)/10));save();applyPrefs();}
@@ -1440,7 +1469,7 @@ try{history.replaceState({v:'today'},'');}catch(e){}
 renderAll();
 /* عند العودة للموقع بعد الساعة ٦ صباحاً يتحدّث «اليوم» تلقائياً */
 let lastIdx=todayIndex(), lastEve=isEve();
-if(!st.setup)obOpen();
+if(isIOS&&canIns()&&!st.setup&&!st.inst)insOpen();else if(!st.setup)obOpen();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const i=todayIndex(),ev=isEve();
   if(i===lastIdx&&ev===lastEve)return;const day=i!==lastIdx;lastIdx=i;lastEve=ev;if(day)cntDay=0;
   if(RD||F||$('pv').classList.contains('on'))return;SEL=null;if(day||window.scrollY<80)refreshViews();});
