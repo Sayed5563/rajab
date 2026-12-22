@@ -54,7 +54,7 @@ const P=process.argv[2],on=x=>!P||P===x;
  ({b,pg,errs}=await open('2026-12-22T10:00:00')); await pg.evaluate(()=>{st.done['c11-2']=1;save();}); await pg.reload(); await pg.waitForTimeout(200);
  ok(await pg.$eval('[data-r="z:11:i70a"]',e=>e.classList.contains('dn')),'old tick shows counters as done'); await pg.evaluate(()=>setCnt(11,'is',1)); ok(await pg.evaluate(()=>!!st.done['c11-2']),'counting something else keeps it'); all.push(...errs);await b.close();
  // fasting linked on day 13
- ({b,pg,errs}=await open('2026-12-24T10:00:00')); await pg.click('[data-r="k:c13-0"] input'); await pg.waitForTimeout(350); ok(await pg.evaluate(()=>st.done['d13-0']&&st.done['s-umdawud-0']),'fasting ticks linked'); ok(/اليوم/.test(await txt(pg,'.occ .in')),'occasion today'); all.push(...errs);await b.close();
+ ({b,pg,errs}=await open('2026-12-24T10:00:00')); await pg.click('[data-r="k:c13-0"] input'); await pg.waitForTimeout(350); ok(await pg.evaluate(()=>st.done['d13-0']&&st.done['s-umdawud-0']),'fasting ticks linked'); ok(/اليوم/.test(await txt(pg,'.occ.big .wh')),'occasion today'); all.push(...errs);await b.close();
  }
  if(on('times')){
  for(const [t,h] of [['2026-12-22T18:00:00','ليلة ١٢ رجب'],['2026-12-23T03:00:00','ليلة ١٢ رجب'],['2026-12-23T06:10:00','١٢ رجب'],['2026-12-11T20:00:00','ليلة ١ رجب'],['2026-12-05T10:00:00','ليلة ١ رجب'],['2027-01-10T10:00:00','٣٠ رجب'],['2027-01-10T20:00:00','ليلة ١ شعبان'],['2027-01-15T10:00:00','٣٠ رجب']]){
