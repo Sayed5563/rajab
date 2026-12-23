@@ -57,7 +57,7 @@ const P=process.argv[2],on=x=>!P||P===x;
  ({b,pg,errs}=await open('2026-12-24T10:00:00')); await pg.click('[data-r="k:c13-0"] input'); await pg.waitForTimeout(350); ok(await pg.evaluate(()=>st.done['d13-0']&&st.done['s-umdawud-0']),'fasting ticks linked'); ok(/اليوم/.test(await txt(pg,'.occ.big .wh')),'occasion today'); all.push(...errs);await b.close();
  }
  if(on('times')){
- for(const [t,h] of [['2026-12-22T18:00:00','ليلة ١٢ رجب'],['2026-12-23T03:00:00','ليلة ١٢ رجب'],['2026-12-23T06:10:00','١٢ رجب'],['2026-12-11T20:00:00','ليلة ١ رجب'],['2026-12-05T10:00:00','ليلة ١ رجب'],['2027-01-10T10:00:00','٣٠ رجب'],['2027-01-10T20:00:00','ليلة ١ شعبان'],['2027-01-15T10:00:00','٣٠ رجب']]){
+ for(const [t,h] of [['2026-12-22T18:00:00','ليلة ١٢ رجب'],['2026-12-23T03:00:00','ليلة ١٢ رجب'],['2026-12-23T06:10:00','١٢ رجب'],['2026-12-11T20:00:00','ليلة ١ رجب'],['2026-12-05T10:00:00','ليلة ١ رجب'],['2027-01-10T10:00:00','٣٠ رجب'],['2027-01-10T20:00:00','ليلة ١ شعبان'],['2027-01-15T10:00:00','٥ شعبان']]){
   ({b,pg,errs}=await open(t)); ok((await txt(pg,'#v-today h1'))===h,t+' → '+await txt(pg,'#v-today h1')); await pg.click('text=أعمال النهار >> visible=true'); await pg.click('text=أعمال الليلة >> visible=true'); all.push(...errs); await b.close();}
  }
  if(on('rows')){
