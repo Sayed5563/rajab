@@ -145,6 +145,7 @@ details.fin{margin-top:16px}details summary{cursor:pointer;color:var(--teal);fon
 .nx1 small{display:block;color:var(--muted);font-weight:400}.nx1 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dua{font-family:Schz,"Noto Naskh Arabic",serif;font-weight:500;font-size:1.65em;line-height:2.05;margin:8px auto}
 .dua .muted{font-family:Readex,sans-serif;font-weight:400;font-size:.56em;line-height:1.8;color:var(--teal);background:var(--tint);border-radius:12px;padding:8px 13px;display:inline-block}
+.srcs{color:var(--muted);font-size:.86em;border-top:1px solid var(--line);margin:22px auto 0;padding-top:10px}
 .how{font-size:1.12em;line-height:2.1;margin:10px auto}
 .hint{color:var(--teal);background:var(--tint);border-radius:12px;padding:9px 14px;margin:8px auto;font-size:.93em}
 .rbody figure{margin:0 auto 12px}.rbody figure img{display:block;width:100%;min-height:300px;background:#fff;border-radius:6px}
@@ -161,7 +162,7 @@ details.fin{margin-top:16px}details summary{cursor:pointer;color:var(--teal);fon
 .fn.z0{font-size:34px}
 .fz.done .fn{color:#14223d;text-shadow:none}
 .fz.pulse .fm{animation:pl .45s}@keyframes pl{50%{transform:scale(1.07)}}
-.fg{font-size:.95em}.fe{display:none;background:#ffffff24;border-radius:12px;padding:8px 16px}.fz.done .fe{display:block}
+.fg{font-size:.95em}.fs{font-size:.8em;opacity:.8}.fe{display:none;background:#ffffff24;border-radius:12px;padding:8px 16px}.fz.done .fe{display:block}
 .fbtn{display:flex;gap:10px}.fbtn button{background:#ffffff24;color:#fff;padding:0 18px}
 /* بقية الأقسام */
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
@@ -276,7 +277,7 @@ a.bk{text-decoration:none;background:var(--tint);color:var(--teal);border-radius
   <div class="ft0"><button class="go1" id="rdOk" onclick="rdDone()"></button><button class="nx1" id="rdN" onclick="rdNext()"></button></div>
 </div>
 <div id="fsc" class="fsc"><div class="rtop"><button onclick="fscClose()" aria-label="رجوع">✕</button><h2 id="fH"></h2><button id="fFin" onclick="if(F&&F.it.g)zDone(F.n,F.k)"></button></div>
-<div class="fz" id="fz"><div class="ft" id="fT"></div><div class="fm"><span id="fM"></span><b class="fn" id="fN"></b></div><div class="fg" id="fG"></div><div class="fe" id="fE"></div><div class="fbtn"><button onclick="fscAdd(-1)">تراجع</button><button onclick="fscReset()">من البداية</button></div></div></div>
+<div class="fz" id="fz"><div class="ft" id="fT"></div><div class="fm"><span id="fM"></span><b class="fn" id="fN"></b></div><div class="fg" id="fG"></div><div class="fe" id="fE"></div><div class="fs" id="fS"></div><div class="fbtn"><button onclick="fscAdd(-1)">تراجع</button><button onclick="fscReset()">من البداية</button></div></div></div>
 <div id="pv" class="pv" onclick="if(event.target===this)pvClose()">
   <div class="pvbar"><button onclick="pvClose()">✕ إغلاق</button><span id="pvT"></span><span><button onclick="pvZ(-1)" aria-label="تصغير">−</button><button onclick="pvZ(1)" aria-label="تكبير">+</button></span></div>
   <div class="pvnav"><button id="pvP" onclick="pvGo(-1)">→ السابقة</button><button id="pvN" onclick="pvGo(1)">التالية ←</button></div>
@@ -555,22 +556,22 @@ const NIGHTS = {
  S('الغسل','«من أدرك شهر رجب فاغتسل في أوله ووسطه وآخره خرج من ذنوبه كيوم ولدته أمه».',40),
  S('إحياء الليلة بالعبادة','من الليالي الأربع التي كان أمير المؤمنين عليه السلام يفرّغ نفسه فيها للعبادة.',39),
  S('دعاء أول ليلة من رجب بعد العشاء','',40,{dua:'night1'}),
- S('صلاة الليلة الأولى (اختر إحداهما)','<b>الأولى:</b> بعد المغرب عشرون ركعة، في كل ركعة الحمد والتوحيد مرة. <br><b>الثانية:</b> ركعتان بعد العشاء: الأولى الحمد، ألم نشرح مرة، التوحيد ٣؛ والثانية الحمد، ألم نشرح، الفلق، الناس. ثم «لا إله إلا الله» ٣٠ و«اللهمّ صلّ على محمد وآل محمد» ٣٠.',40),
+ S('صلاة الليلة الأولى (اختر إحداهما)','<b>الأولى:</b> بعد المغرب عشرون ركعة، في كل ركعة الحمد والتوحيد مرة. <br><b>الثانية:</b> ركعتان بعد العشاء: الأولى الحمد، ألم نشرح مرة، التوحيد ٣؛ والثانية الحمد، ألم نشرح، التوحيد، الفلق، الناس. ثم «لا إله إلا الله» ٣٠ و«اللهمّ صلّ على محمد وآل محمد» ٣٠.',40),
  S('زيارة الإمام الحسين عليه السلام','',44,{dua:'hussain'}),
- S('عشر ركعات في ليلة من رجب <span class="opt">(اختياري)</span>','في كل ركعة: الحمد، الكافرون ٣، التوحيد ٣.',25),
+ S('عشر ركعات في ليلة من رجب <span class="opt">(اختياري)</span>','ركعتين ركعتين، في كل ركعة: الحمد مرة، الكافرون مرة، التوحيد ٣.',25),
  S('دعاء بعد صلاة الليل، وبعد ركعة الوتر <span class="opt">(لمن يصلي الليل)</span>','',41,{dua:'layl1'}),
 ]},
 2:{items:[S('صلاة الليلة الثانية','عشر ركعات: في كل ركعة الحمد مرة والكافرون مرة.',53)]},
 3:{items:[S('صلاة الليلة الثالثة','عشر ركعات: في كل ركعة الحمد مرة و«إذا جاء نصر الله» ٥ مرات.',54)]},
 4:{items:[S('صلاة الليلة الرابعة','مئة ركعة: في كل ركعة أولى الحمد والفلق، وفي الثانية الحمد والناس. <span class="opt">(إن لم تستطع فلا تفوّتك ركعتا كل ليلة)</span>',55)]},
-5:{items:[S('صلاة الليلة الخامسة','بالحمد مرة والتوحيد ٢٥ مرة. (لم تذكر الرواية عدد الركعات، فأقلّه ركعتان.)',56)]},
+5:{items:[S('صلاة الليلة الخامسة','ست ركعات: في كل ركعة الحمد مرة والتوحيد ٢٥ مرة.',56)]},
 6:{items:[S('صلاة الليلة السادسة','ركعتان: في كل ركعة الحمد مرة وآية الكرسي ٧ مرات.',56)]},
 7:{items:[S('صلاة الليلة السابعة','أربع ركعات: في كل ركعة الحمد، والتوحيد ٣، والفلق، والناس. وبعدها الصلاة على النبي وآله ١٠، و«سبحان الله والحمد لله ولا إله إلا الله والله أكبر» ١٠.',57)]},
 8:{items:[S('صلاة الليلة الثامنة','عشرون ركعة: في كل ركعة الحمد مرة، ثم التوحيد والكافرون والفلق والناس — كل واحدة ٣ مرات.',57)]},
 9:{items:[S('صلاة الليلة التاسعة','ركعتان: في كل ركعة الحمد مرة و«ألهاكم التكاثر» ٥ مرات.',58)]},
 10:{items:[S('صلاة الليلة العاشرة','بعد المغرب اثنتا عشرة ركعة: في كل ركعة الحمد مرة والتوحيد ٣.',59)]},
 11:{items:[S('صلاة الليلة الحادية عشرة','اثنتا عشرة ركعة: في كل ركعة الحمد مرة وآية الكرسي ١٢ مرة.',60)]},
-12:{items:[S('صلاة الليلة الثانية عشرة','بالحمد مرة و«آمن الرسول…» (آخر البقرة ٢٨٥–٢٨٦) ١٠ مرات. (لم تذكر الرواية عدد الركعات، فأقلّه ركعتان.)',60)]},
+12:{items:[S('صلاة الليلة الثانية عشرة','ركعتان: في كل ركعة الحمد مرة و«آمن الرسول…» (آخر البقرة ٢٨٥–٢٨٦) ١٠ مرات.',60)]},
 13:{badges:['أول الليالي البيض'],items:[
  S('الغسل','',null),
  S('زيارة أمين الله (أمير المؤمنين عليه السلام)','ليلة مولده عليه السلام.',null,{dua:'aminallah'}),
@@ -625,6 +626,23 @@ const RAGHAIB = [
 ];
 const RAGHAIB_FAST = S('صوم الخميس (أول خميس من رجب)','يُستحب صومه قبل صلاة ليلة الرغائب الليلة. فإن لم تصمه فأتِ بالصلاة برجاء المطلوبية.',32,{core:1});
 function raghaibNight(){for(let n=1;n<=7;n++) if(dateOf(n).getDay()===5) return n; return 0;}
+
+/* مصدر كل عمل: m = المراقبات (٤٧٣ صفحة)، q = إقبال الأعمال (طبعة الأعلمي). ref في العمل نفسه = مناهل الرجاء */
+const SRC={c0:{m:84},c1:{m:78,q:121},c2:{q:147},c4:{m:102},c5:{m:106},c7:{m:106},c8:{m:107},c9:{m:106,q:145},c11:{m:107},c12:{m:102},c13:{m:101,q:147},
+ 'n1-0':{m:77},'n1-1':{q:118},'n1-2':{m:77},'n1-3':{m:77,q:118},'n1-4':{m:'٧٧–٧٨',q:'١٢٠–١٢١'},'n1-5':{m:107},'n1-6':{q:121},'n1-7':{m:79,q:'١٢٦–١٢٧'},
+ 'n2-0':{q:148},'n3-0':{q:149},'n4-0':{q:150},'n5-0':{q:150},'n6-0':{q:150},'n7-0':{q:151},'n8-0':{q:151},'n9-0':{q:152},'n10-0':{q:152},'n11-0':{q:153},'n12-0':{q:153},
+ 'n13-4':{m:108},'n13-5':{q:154},'n14-0':{m:108},'n14-1':{q:155},'n15-1':{m:108},'n15-2':{m:107},'n15-3':{m:108},'n15-4':{m:108,q:156},'n15-5':{q:157},
+ 'n16-0':{q:170},'n17-0':{q:171},'n18-0':{q:171},'n19-0':{q:172},'n20-0':{q:172},'n21-0':{q:172},'n22-0':{q:173},'n23-0':{q:173},'n24-0':{q:174},'n25-0':{q:174},'n26-0':{q:176},
+ 'n27-1':{q:178},'n27-2':{m:121},'n27-3':{q:'١٧٦–١٧٧'},'n28-0':{q:188},'n29-0':{q:188},'n30-1':{q:189},
+ r0:{m:'٨٢–٨٣',q:125},r1:{m:82},rt0:{m:83,q:125},
+ 'd1-0':{m:84},'d1-1':{m:107,q:148},'d1-5':{m:99},'d3-0':{q:149},'d13-0':{m:108},'d13-1':{m:'١٠٩–١١٧'},'d13-2':{m:117},'d14-0':{m:108},'d15-0':{m:'١٠٨، ١١٨'},'d15-2':{m:'١٠٧، ١٢٠',q:158},'d15-3':{m:120,q:160},'d15-4':{m:120,q:159},'d15-5':{m:120},'d15-6':{m:117},
+ 'd22-0':{q:173},'d25-0':{q:175},'d27-0':{q:'١٨٠–١٨١'},'d27-1':{q:181},'d27-2':{q:182},'d27-3':{q:'١٨١–١٨٢'},'d27-4':{m:127},'d27-5':{q:183},'d27-6':{q:183},'d29-0':{m:128},'d30-0':{m:128},'d30-1':{m:127}};
+function srcOf(id){const r=rowOf(id.includes(':')?id:'k:'+id);if(!r||r.it.big&&!r.key)return '';
+  const m=/^([a-z]+)(\d+)-(\d+)$/.exec(r.key||r.z&&zParent(r.n,r.z)||''),x=m&&(SRC[m[0]]||SRC[m[1]+m[3]])||{},A=[],P=v=>typeof v==='number'?AR(v):v;
+  if(x.m)A.push('المراقبات، ص '+P(x.m)); if(x.q)A.push('إقبال الأعمال، ص '+P(x.q)); if(r.pages.book)A.push('مناهل الرجاء، ص '+AR(r.pages.book));
+  if(!A.length)A.push(m&&m[1]==='w'?'مفاتيح الجنان':r.pages.img?'كتيّب «أين الرجبيون؟»':r.it.dua?'مفاتيح الجنان':'كتيّب «أين الرجبيون؟»');
+  return A.join('؛ ');}
+const srcHTML=id=>{const s=srcOf(id);return s?`<p class="srcs"><b>المصدر:</b> ${s}</p>`:'';};
 
 /* صفحات كتيّب «أين الرجبيون؟» (صور) */
 const IMG = {arjuhu:[8],yamlik:[9],khab:[10],sabr:[11],sixty:[7],aminallah:[23,24],n13a:[21,22],n13b:[22],umdawud:[28,29,30,31,32]};
@@ -690,7 +708,8 @@ const DAYS = {
 10:{badges:['مولد الإمام الجواد ع'],items:[]},
 13:{badges:['مولد أمير المؤمنين ع','أيام البيض','بداية عمل أم داود'],items:[
  S('صوم أول أيام البيض','وهو أول صيام عمل أم داود (١٣–١٤–١٥).',62,{core:1,big:'umdawud'}),
- S('الاحتفاء بمولد أمير المؤمنين عليه السلام','يوم ولادته عليه السلام في الكعبة.',63),
+ S('الاحتفاء بمولد أمير المؤمنين عليه السلام','يوم ولادته عليه السلام في الكعبة. أظهر الفرح، والبس اللباس النظيف، وهنّئ النبي والأئمة، وبالخصوص صاحب الزمان عليهم السلام.',63),
+ S('زيارة أمير المؤمنين عليه السلام','في يوم مولده.',null,{core:1,dua:'aminallah'}),
 ]},
 14:{badges:['أيام البيض'],items:[S('صوم اليوم الثاني من أيام البيض','',65,{core:1,big:'umdawud'})]},
 15:{badges:['النصف من رجب','عمل أم داود'],items:[
@@ -973,7 +992,7 @@ function rdDraw(keep){if(!RD)return;const r=rowOf(RD.id),b=$('rdB'),y=b.scrollTo
       +(r.pages.img||[]).map(p=>`<figure><img data-p="${p}" alt="صفحة من الكتيّب"><figcaption>من كتيّب «أين الرجبيون؟»</figcaption></figure>`).join('');
     b.querySelectorAll('img[data-p]').forEach(im=>rdPage(im,/^m/.test(im.dataset.p)?im.dataset.p:+im.dataset.p));}
   else if(r.z){b.innerHTML='';b.appendChild($('fz'));F={n:r.n,k:r.z,it:r.it};wake();fscShow();}
-  else b.innerHTML=txt||'<p class="muted">ضع علامة «أتممت» بعد أدائه.</p>';
+  else b.innerHTML=(txt||'<p class="muted">ضع علامة «أتممت» بعد أدائه.</p>')+srcHTML(RD.id);
   b.scrollTop=keep?y:0; rdFoot();}
 function rdPage(im,n){const im0=RD.id+RD.book;
   im.onclick=()=>typeof n==='string'?pvBook(+n.slice(1)):pv(rowOf(RD.id).pages.img,rowOf(RD.id).pages.img.indexOf(n));
@@ -1100,7 +1119,7 @@ function fscShow(){const it=F.it,v=st.cnt[fKey()]||0,z=it.z||it.t,done=!!(it.g&&
   $('fG').textContent=it.g?(done?`اكتمل العدد ${AR(it.g)}`:v?`بقي ${AR(it.g-v)} من ${AR(it.g)}`:`اضغط الشاشة للعدّ، ويكتمل القمر عند ${AR(it.g)}`):`الدورة ${AR(v%33)} من ٣٣`;
   $('fz').classList.toggle('done',done);
   const fb=$('fFin');fb.style.display=it.g?'':'none';fb.textContent=done?'تراجع':'أتممت';
-  $('fE').innerHTML=it.e||'تقبّل الله';rdFoot();}
+  $('fE').innerHTML=it.e||'تقبّل الله';$('fS').textContent=RD?.id[0]==='z'?'المصدر: '+srcOf(RD.id):'';rdFoot();}
 function setCnt(n,k,v){const it=fItem(n,k),key=n?dKey(n,k):k,v0=st.cnt[key]||0;v=Math.max(0,v);
   if(v===v0)return v0; st.cnt[key]=v;
   if(it.m) st.cnt[it.m]=Math.max(0,(st.cnt[it.m]||0)+(v-v0));
