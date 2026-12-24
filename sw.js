@@ -1,5 +1,5 @@
 // Offline cache. Raise VERSION whenever a file changes so phones fetch the update.
-const VERSION = 'rajab-v21';
+const VERSION = 'rajab-v22';
 const SHELL = ['./', 'index.html', 'shaban.js', 'ramadan.js', 'motion.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 // These never change: kept across updates, so an update never downloads the book again. If one ever changes, raise KEEP too.
 const KEEP = 'rajab-keep-1';
