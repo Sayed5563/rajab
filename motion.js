@@ -137,7 +137,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('button[onclick
 document.addEventListener('touchstart',()=>{},{passive:true}); /* آيفون: يفعّل :active */
 document.addEventListener('contextmenu',e=>{if(e.target.closest('button,summary,nav,label,a[href^="#"],.thumbs figure')&&matchMedia('(pointer:coarse)').matches)e.preventDefault();});
 /* صورة الصفحة تظهر بنعومة حين تجهز */
-document.addEventListener('load',e=>{if(e.target.matches?.('.rbody figure img'))an(e.target,{opacity:[0,1]},200);},true);
+document.addEventListener('load',e=>{if(e.target.matches?.('.rbody figure img')&&!e.target.dataset.f&&(e.target.dataset.f=1))an(e.target,{opacity:[0,1]},200);},true);
 
 /* ===== الرسائل، و«تراجع» بدل سؤال التأكيد ===== */
 const tb=document.createElement('div');tb.id='toast';tb.setAttribute('role','status');document.body.appendChild(tb);let tT=0,tU=null;
