@@ -140,6 +140,10 @@ details.fin{margin-top:16px}details summary{cursor:pointer;color:var(--teal);fon
 .rback{display:flex;align-items:center;gap:10px;position:sticky;top:-6px;z-index:2;height:52px;margin-bottom:-52px;box-shadow:0 4px 14px #0002;background:var(--tint);color:var(--teal);border-radius:14px;padding:4px 14px;font-size:.93em}.rback span{flex:1}.rback button{border:0;background:none;color:inherit;font-weight:600;min-height:44px}
 .skb{height:5px;border-radius:3px;background:#ffffff33;margin-top:8px;width:150px;max-width:100%;overflow:hidden}.skb i{display:block;height:100%;background:var(--sun);border-radius:3px}
 h3.go{align-items:center}h3 .vw{border:0;background:var(--soft);color:var(--ink);font-weight:500;font-size:.84em;border-radius:12px;min-height:44px;padding:0 14px}
+.dq{position:sticky;top:0;z-index:5;margin:0 -4px;padding:8px 4px;background:var(--bg)}
+.dq input{width:100%;min-height:52px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:max(16px,1em);padding:0 16px;padding-inline-end:52px}.dq input:focus{outline:0;border-color:var(--teal)}.dq input::placeholder{color:var(--muted);opacity:1}
+.dq button{position:absolute;inset-inline-end:8px;top:12px;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:1.1em}.dq button[hidden]{display:none}
+mark{background:#ffd76a;color:#14213d;border-radius:4px;padding:0 2px}
 .fs1{flex:none;border:2px solid var(--teal);background:none;color:var(--teal);font-weight:600;font-size:.92em;border-radius:14px;min-height:44px;padding:0 16px}.fs1.on{background:var(--teal);color:var(--card)}
 .rows .lt{flex:none;border:0;background:none;color:var(--muted);font-size:.86em;min-height:44px;padding:0 4px}
 .vws{position:fixed;inset:0;z-index:75;display:none;align-items:flex-end;justify-content:center;background:#0009}.vws.on{display:flex}
@@ -232,7 +236,7 @@ button:active,.thumbs figure:active{scale:.96;transition-duration:.12s;transitio
 .bx:active,.rows input:active,.st input[type=checkbox]:active{scale:.88;transition-duration:.12s}
 button:disabled:active{scale:none}
 /* حافة الزر تبقى تستجيب وهو منكمش */
-button:not(.bx):active{position:relative}.pvnav button:active{position:static}
+button:not(.bx):active{position:relative}.pvnav button:active{position:static}.dq button:not(.bx):active{position:absolute}
 button:not(.bx):active::after{content:"";position:absolute;inset:-8px}
 .sws input::after{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 /* السهم يدور عند الفتح والإغلاق */
@@ -1114,8 +1118,44 @@ function renderMonth(){
   <p class="muted">المواعيد حسب بداية الشهر في الإعدادات (${fmt(dateOf(1))}). اضغط أي يوم لترى أعماله.</p></div>`;
 }
 /* ===== الأدعية والأعمال الكبرى والمزيد ===== */
-function renderDuas(){const S=Object.keys(DUAS).filter(k=>!LDUA_KEYS.includes(k)&&!WDUAS[k]);
-  $('v-duas').innerHTML=`<h2>الأدعية والزيارات</h2>${sect('أدعية وزيارات عامة',Object.keys(WDUAS).map(k=>'u:'+k))}${sect('قصيرة',S.map(k=>'u:'+k))}${sect('طويلة',LDUA_KEYS.map(k=>'u:'+k))}${sect('من صفحات الكتاب',LONG.map((_,j)=>'l:'+j))}`;}
+/* البحث: بلا تشكيل ولا همزات، والتاء المربوطة كالهاء والألف المقصورة كالياء. M = مكان كل حرف في النص الأصلي */
+const NCH={'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ئ':'ي','ؤ':'و','ة':'ه'};
+function norm(t,M){let o='';for(let i=0;i<t.length;i++){const c=t[i];if(/[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed\u200c-\u200f]/.test(c))continue;
+  const d=/[\u0621-\u064a\u0671a-zA-Z٠-٩0-9]/.test(c)?NCH[c]||c:' ';if(d===' '&&(!o||o.endsWith(' ')))continue;o+=d;if(M)M.push(i);}return o;}
+/* هل تختلف الكلمتان بحرف واحد على الأكثر؟ (داوود / داود) */
+function near(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;let x=a.length-1,y=b.length-1;while(x>=i&&y>=i&&a[x]===b[y]){x--;y--;}return x-i<1&&y-i<1;}
+/* أبو وأبا وأبي كلمة واحدة في البحث */
+const abu=t=>t.replace(/(^| )اب[وا](?= )/g,'$1ابي');
+let DIX=null;
+const duaIx=()=>DIX||=[...Object.keys(DUAS).map(k=>'u:'+k),...LONG.map((_,j)=>'l:'+j)].map(id=>{const r=rowOf(id),raw=r.it.dua?plain(DUAS[r.it.dua].txt):'',M=[];return {id,t:abu(norm(r.t)),s:' '+abu(norm(r.s))+' ',raw,x:norm(raw,M),M};});
+/* النتائج: من اسمه يطابق، ثم من وصفه، ثم من نصّه. وإن لم نجد نتسامح في حرف واحد */
+function duaFind(q){const n=norm(q).trim(),W=abu(n).split(' ').map(w=>w.length>4&&w.startsWith('ال')?w.slice(2):w);if(n.length<2)return [];
+  const P=[[],[],[]];for(const d of duaIx()){const a=n.length>3?d.x.indexOf(n):-1;
+    if(W.every(w=>d.t.includes(w)))P[0].push([d]);else if(W.every(w=>d.t.includes(w)||d.s.includes(w)))P[1].push([d]);else if(a>=0)P[2].push([d,a,a+n.length]);}
+  const R=P.flat();if(R.length)return R;
+  const S=w=>w.replace(/^ال/,'');return duaIx().filter(d=>W.every(w=>d.t.includes(w)||(w.length>3&&d.t.split(' ').some(v=>near(S(v),w))))).map(d=>[d]);}
+function duaRow([d,a,z]){const h=rowHTML(d.id);if(a==null)return h;
+  const R=d.raw,f=d.M[a],t=d.M[z]??R.length,b=f>25?R.indexOf(' ',f-25)+1:0,e=x=>x.replace(/</g,'&lt;');
+  return h.replace(/<small>[\s\S]*?<\/small>/,()=>`<small>${b?'…':''}${e(R.slice(b,f))}<mark>${e(R.slice(f,t))}</mark>${e(R.slice(t,t+60))}</small>`).replace(`rdOpen('${d.id}')`,`rdFind('${d.id}')`);}
+/* أدعية هذا اليوم أو الليلة، بعلاماتها */
+function duaNow(){const i=todayIndex(),o=SEL;if(i<1||i>MX)return '';SEL=null;const s=curSel();SEL=o;if(s.n>MX)return '';
+  const L=[...new Set(groupsOf(s.n,s.h).flatMap(g=>g[1]))].filter(id=>rowOf(id)?.it?.dua),t=s.h==='night'?'أدعية هذه الليلة':'أدعية اليوم';
+  return sect(t,L.slice(0,4))+(L.length>4?`<details data-o="dn"><summary>بقية ${t} (${AR(L.length-4)})</summary>${rowsHTML(L.slice(4))}</details>`:'');}
+function duaList(){const q=$('dQ').value,n=norm(q).trim(),el=$('dL');$('dX').hidden=!q;
+  if(n.length<2){const S=Object.keys(DUAS).filter(k=>!LDUA_KEYS.includes(k)&&!WDUAS[k]);
+    el.innerHTML=duaNow()+sect('أدعية وزيارات عامة',Object.keys(WDUAS).map(k=>'u:'+k))+sect('قصيرة',S.map(k=>'u:'+k))+sect('طويلة',LDUA_KEYS.map(k=>'u:'+k))+sect('من صفحات الكتاب',LONG.map((_,j)=>'l:'+j));return;}
+  const R=duaFind(q);
+  el.innerHTML=R.length?`<h3>النتائج<small>${AR(R.length)}</small></h3><ul class="rows">${R.map(duaRow).join('')}</ul>`:`<div class="note"><b>لم نجد دعاءً بهذه الكلمات.</b><br>جرّب كلمة واحدة من اسمه أو من نصّه. البحث في أدعية ${RM?ML:'شهر '+MN} والأدعية العامة.</div>`;}
+function duaType(){duaList();const y=$('v-duas').offsetTop;if(window.scrollY>y)window.scrollTo(0,0);}
+function duaClear(){$('dQ').value='';duaType();$('dQ').focus();}
+function renderDuas(){$('v-duas').innerHTML=`<h2>الأدعية والزيارات</h2><form class="dq" role="search" onsubmit="$('dQ').blur();return false"><input id="dQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اسم الدعاء أو كلمة منه" aria-label="ابحث في الأدعية" oninput="duaType()"><button type="button" id="dX" onclick="duaClear()" aria-label="امسح البحث" hidden>✕</button></form><div id="dL" aria-live="polite"></div>`;duaList();}
+/* نفتح الدعاء عند الجملة التي بحث عنها */
+function rdFind(id){const q=norm($('dQ').value).trim();rdOpen(id);const b=$('rdB'),w=document.createTreeWalker(b.querySelector('.dua')||b,4),N=[];let raw='';while(w.nextNode()){N.push([w.currentNode,raw.length]);raw+=w.currentNode.data+' ';}
+  const M=[],a=norm(raw,M).indexOf(q);if(a<0)return;const f=M[a];let t=M[a+q.length-1]+1;while(/[\u064b-\u065f\u0670]/.test(raw[t]||''))t++;const at=(p)=>{const x=N.findLast(([,o])=>o<=p);return [x[0],Math.min(x[0].length,p-x[1])];};
+  const g=document.createRange();g.setStart(...at(f));g.setEnd(...at(t));rdUntip();
+  try{const m=document.createElement('mark');g.surroundContents(m);}catch(e){}
+  const go=()=>{b.scrollTop+=g.getBoundingClientRect().top-b.getBoundingClientRect().top-b.clientHeight*.3;};go();const y=b.scrollTop;
+  if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(RD&&RD.id===id&&Math.abs(b.scrollTop-y)<2)go();});}
 function renderBig(){$('v-big').innerHTML=BACK+`<h2>الأعمال الكبرى</h2>${rowsHTML(Object.keys(BIG).map(k=>'b:'+k))}`;}
 const BACK='<button class="back" onclick="show(\'more\')">→ المزيد</button>';
 function renderMore(){const L=SH?[['big','الأعمال الكبرى',RM?'ليالي القدر، رفع المصحف، صلاة العيد':'ليلة النصف، صلاة الخميس، آخر الشهر'],['count','العدّادات','أذكار اليوم، مجموع الشهر، سبحة حرّة'],['missed','ما فاتني','أعمال الأيام الماضية التي لم تؤشّرها'],['hide','إخفاء الأعمال','اختر ما يظهر في صفحة اليوم'],['help','الإعدادات','بداية الشهر، المغرب، حفظ التقدّم']]:[['big','الأعمال الكبرى','الرغائب، الأيام البيض، أم داود، المبعث'],['count','العدّادات','أذكار اليوم، مجموع الشهر، سبحة حرّة'],['missed','ما فاتني','أعمال الأيام الماضية التي لم تؤشّرها'],['pages','الكتاب','صفحات «مناهل الرجاء» والكتيّب كاملة'],['daily','أعمال على مدى الشهر','الألف استغفار، الستون ركعة، وغيرها'],['hide','إخفاء الأعمال','اختر ما يظهر في صفحة اليوم'],['help','الإعدادات','بداية الشهر، المغرب، حفظ التقدّم']];
@@ -1431,7 +1471,7 @@ function stepsHTML(id,open=true){
 function stepsReset(id){if(!sure('تصفير هذه القائمة وعدّاداتها؟'))return;stepList(id).forEach(x=>{delete st.done[x.key];delete st.cnt[x.key];});save();refreshViews();}
 /* إعادة رسم القسم المفتوح مع إبقاء مكانك والأقسام المفتوحة */
 function refreshViews(){const el=document.querySelector('section.view.on'),y=window.scrollY,op=[...el.querySelectorAll('details[open][data-o]')].map(d=>d.dataset.o);
-  ({today:renderToday,month:renderMonth,count:renderCount,missed:renderMissed})[curView]?.();
+  ({today:renderToday,month:renderMonth,count:renderCount,missed:renderMissed,duas:duaList})[curView]?.();
   op.forEach(o=>{const d=el.querySelector(`details[data-o="${o}"]`);if(d)d.open=true;});
   window.scrollTo(0,y); if(RD&&!F&&!$('fsc').classList.contains('on'))rdDraw(true);}
 
