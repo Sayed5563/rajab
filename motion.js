@@ -129,7 +129,7 @@ document.addEventListener('change',e=>{const i=e.target;if(!i.matches('input[typ
   if(['today','missed'].includes(curView)&&!RD&&i.closest('.rows'))an(i.closest('li'),[{opacity:1},{opacity:1,offset:.35},{opacity:0}],220,{fill:'forwards'});});
 
 /* ===== اللمس ===== */
-const TICK='#tabs button,.seg button,.strip button,.cal button,.obz button,.oc,.obt button,.go1,.nx1,.bx,.tap,.sws input,.btn,.now0,.rtop button,#toast button,summary';
+const TICK='#tabs button,.seg button,.strip button,.cal button,.obz button,.oc,.obt button,.go1,.nx1,.bx,.tap,.sws input,.btn,.now0,.rtop button,#toast button,summary,.vw,.lt,.fs1,.rback button';
 document.addEventListener('click',e=>{const b=e.target.closest(TICK);if(b&&e.isTrusted&&!b.disabled)vib(8);},true);
 /* الزر الذي أعيد رسمه يكمل ارتداده */
 document.addEventListener('click',e=>{const b=e.target.closest?.('button[onclick]');if(!b||b.isConnected||off())return;const k=b.getAttribute('onclick');

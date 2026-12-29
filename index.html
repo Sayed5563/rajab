@@ -136,6 +136,15 @@ details.fin{margin-top:16px}details summary{cursor:pointer;color:var(--teal);fon
 .rtop button,.fbtn button{flex:none;min-width:44px;height:44px;border:0;border-radius:13px;background:var(--soft);font-weight:500;padding:0 10px;font-size:15px}
 .rbar .seg{margin:10px 0 0}
 .rbody{flex:1;overflow:auto;padding:10px 20px 28px;overscroll-behavior:contain}
+.rgo{height:4px;background:var(--soft);flex:none;display:none}.rgo.on{display:block}.rgo i{display:block;height:100%;background:var(--teal);transform-origin:right;transform:scaleX(0)}
+.rback{display:flex;align-items:center;gap:10px;position:sticky;top:-6px;z-index:2;height:52px;margin-bottom:-52px;box-shadow:0 4px 14px #0002;background:var(--tint);color:var(--teal);border-radius:14px;padding:4px 14px;font-size:.93em}.rback span{flex:1}.rback button{border:0;background:none;color:inherit;font-weight:600;min-height:44px}
+.skb{height:5px;border-radius:3px;background:#ffffff33;margin-top:8px;width:150px;max-width:100%;overflow:hidden}.skb i{display:block;height:100%;background:var(--sun);border-radius:3px}
+h3.go{align-items:center}h3 .vw{border:0;background:var(--soft);color:var(--ink);font-weight:500;font-size:.84em;border-radius:12px;min-height:44px;padding:0 14px}
+.fs1{flex:none;border:2px solid var(--teal);background:none;color:var(--teal);font-weight:600;font-size:.92em;border-radius:14px;min-height:44px;padding:0 16px}.fs1.on{background:var(--teal);color:var(--card)}
+.rows .lt{flex:none;border:0;background:none;color:var(--muted);font-size:.86em;min-height:44px;padding:0 4px}
+.vws{position:fixed;inset:0;z-index:75;display:none;align-items:flex-end;justify-content:center;background:#0009}.vws.on{display:flex}
+.vws>div{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}.vws.on>div{animation:rin .25s cubic-bezier(.2,.8,.2,1)}
+.vws h2{font-size:1.2em;margin:0 0 2px;outline:0}.vws p{margin:0 0 8px}.vws .seg{margin:8px 0 18px}.vws .seg button{min-height:46px}.vws .go1{width:100%;min-height:52px}
 .rbody.z{padding:0;display:flex}.rbody.p{background:var(--soft);padding:12px}
 .rbody>*{max-width:640px;margin-inline:auto}
 .rd .ft0{display:flex;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);flex:none}
@@ -279,6 +288,11 @@ try{var o0=JSON.parse(localStorage.getItem('rajab1448_v1')||'{}');if(o0.dark)doc
     <button class="btn o s" onclick="obOpen(true)">أعد أسئلة البداية</button>
   </div>
   <div class="card">
+    <h3>أعمال صفحة اليوم</h3>
+    <p>تظهر لك قليلاً قليلاً، أو كلها معاً.</p>
+    <button class="btn s" onclick="vwOpen()">اختر كم عملاً يظهر</button>
+  </div>
+  <div class="card">
     <h3>وقت المغرب</h3>
     <p>عند المغرب ينتقل العرض من أعمال النهار إلى أعمال الليلة. علاماتك لا تتأثر.</p>
     <input type="time" id="mgTime" aria-label="وقت المغرب">
@@ -287,6 +301,7 @@ try{var o0=JSON.parse(localStorage.getItem('rajab1448_v1')||'{}');if(o0.dark)doc
     <h3>كيف أستعمل الموقع؟</h3>
     <ul>
       <li>اضغط أي عمل لتفتح صفحته: النص وصفحة الكتاب. واضغط الدائرة بجانبه لتؤشّره مباشرة.</li>
+      <li>إذا خرجت من دعاء طويل قبل أن تتمّه، يرجع بك الموقع إلى مكانك عند فتحه خلال ثلاثة أيام.</li>
       <li>من «المزيد» ثم «إخفاء الأعمال» تختار ما يظهر في صفحة اليوم.</li>
       <li>يبدأ اليوم الجديد <b>الساعة ٦ صباحاً</b>، فما تعمله بعد منتصف الليل يُسجَّل في ليلتك نفسها.</li>
       <li>شريط الأقمار أعلى الصفحة ينقلك إلى أي يوم. النقطة الصفراء مناسبة فرح، والوردية مناسبة حزن.</li>
@@ -307,10 +322,12 @@ try{var o0=JSON.parse(localStorage.getItem('rajab1448_v1')||'{}');if(o0.dark)doc
 </section>
 </main>
 <div id="ob" class="ob" role="dialog" aria-modal="true" aria-labelledby="obH"></div>
+<div id="vw" class="vws" role="dialog" aria-modal="true" aria-labelledby="vwH" onclick="if(event.target===this)vwClose()"></div>
 <div id="ins" class="ob" role="dialog" aria-modal="true" aria-labelledby="insH"></div>
 <div id="rd" class="rd" role="dialog" aria-modal="true" aria-labelledby="rdT">
   <div class="rbar"><div class="rtop"><button onclick="rdClose()" aria-label="رجوع">✕</button><h2 id="rdT"></h2><button onclick="fsz(-1)" aria-label="تصغير الخط">أ−</button><button onclick="fsz(1)" aria-label="تكبير الخط">أ+</button></div>
   <div class="seg" id="rdS"><button data-t="text" onclick="rdTab('text')">النص</button><button data-t="page" onclick="rdTab('page')">صفحة الكتاب</button></div></div>
+  <div class="rgo" id="rdP" aria-hidden="true"><i></i></div>
   <div class="rbody" id="rdB"></div>
   <div class="ft0"><button class="go1" id="rdOk" onclick="rdDone()"></button><button class="nx1" id="rdN" onclick="rdNext()"></button></div>
 </div>
@@ -797,7 +814,7 @@ st.fs ||= 1; st.hide ||= {}; st.mg ||= '17:00';
 const wrLS=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o));}catch(e){}};
 /* شعبان ورمضان لهما علامات منفصلة. الخط واللون والمغرب مشتركة وتُحفظ مع رجب. RJ = بيانات رجب، sh = شعبان، rm = رمضان.
    CM = الشهر المعروض (r/s/m)، SH = بياناته في ملف خارجي (شعبان أو رمضان)، RM = المعروض رمضان */
-const SLS='shaban1448_v1', RLS='ramadan1448_v1', SHARED=['fs','dark','mg','setup','inst'];
+const SLS='shaban1448_v1', RLS='ramadan1448_v1', SHARED=['fs','dark','mg','setup','inst','vn','vm'];
 const HAS_S=typeof SHABAN==='function', HAS_M=HAS_S&&typeof RAMADAN==='function';
 let RJ=st, sh=rdLS(SLS), rm=rdLS(RLS); const shFix=()=>[sh,rm].forEach(o=>{o.done||={};o.cnt||={};o.hide||={};}); shFix();
 const saveSh=()=>{wrLS(SLS,sh);if(rm.start||rm.eid||rdLS(RLS).done||Object.keys(rm.done).length||Object.keys(rm.cnt).length||Object.keys(rm.hide).length)wrLS(RLS,rm);};
@@ -1005,12 +1022,58 @@ function monNote(i,s,cur){if(!HAS_S)return '';const B=(f,t)=>`<button class="btn
   if(CM==='s'&&HAS_M&&!rm.start)return ask('شهر رمضان',N+' من شهر رمضان','فشعبان ثلاثون يوماً','m');
   if(RM&&!rm.eid)return ask('شوال',s.h==='night'?'الليلة ليلة العيد':'اليوم يوم العيد','فشهر رمضان ثلاثون يوماً','e');
   return '';}
+/* ===== الأعمال قليلاً قليلاً =====
+   st.vn = كم عملاً يظهر (٠ أو غير موجود = الكل)، st.vm = ٠ إن كان العدد يكفيه اليوم.
+   UI (على الجهاز فقط): late = ما أجّله وما طلب زيادته في هذا اليوم أو الليلة، pos = أماكن القراءة */
+const ULS='rajab1448_ui',UI=rdLS(ULS);UI.pos||={};const uiSave=()=>wrLS(ULS,UI);
+let PEEK='',TQ=null; /* TQ = ترتيب «العمل التالي» في صفحة العمل */
+const vKey=s=>st.start+CM+s.n+s.h, vLate=s=>UI.late?.k===vKey(s)?UI.late:{k:vKey(s),L:[],x:0};
+const isFast=r=>!!r.key&&(/^c\d+-0$/.test(r.key)||/^(ال)?صوم/.test(r.t))&&!!fastDayOf(r.key);
+function stepsOf(s,G){const q=[],fast=[],cnt=[],guide=[];let i=0,dn=0;const lt=vLate(s).L;
+  for(const [t,ids] of G)for(const id of ids){const r=rowOf(id);if(!r)continue;
+    if(id[0]==='b'){guide.push(id);continue;}
+    if(r.z){if(!r.done)cnt.push(id);continue;}
+    if(s.h==='day'&&isFast(r)){fast.push(id);continue;}
+    if(r.done){dn++;continue;}
+    const now=t.startsWith('الآن'),all=t==='كل يوم'||t==='كل ليلة';
+    /* الخاص بهذا اليوم أولاً، ثم الأساسي، ثم ما يناسب الوقت. وليالي رمضان على ترتيبها، والإفطار قبل الكل */
+    const k=RM&&s.h==='night'&&r.key===`c${s.n}-1`?-1:!now&&!all?0:s.h==='night'?1:r.core?(now?1:2):now?3:4;
+    q.push([id,lt.includes(id)?100+lt.indexOf(id):k,i++]);}
+  q.sort((a,b)=>a[1]-b[1]||a[2]-b[2]);return {q:q.map(x=>x[0]),fast,cnt,guide,dn};}
+function fewHTML(s,G){const S=stepsOf(s,G),N=st.vn,enough=st.vm===0,x=vLate(s).x||0;
+  const show=S.q.slice(0,enough?Math.max(0,N+x-S.dn):N),rest=S.q.length-show.length;
+  TQ=[...S.fast.filter(id=>!rowOf(id).done),...show,...(enough?[]:S.q.slice(show.length)),...S.cnt];
+  let h=S.guide.length?rowsHTML(S.guide):'';if(S.fast.length)h+=`<ul class="rows fst">${S.fast.map(fastRow).join('')}</ul>`;const left=S.cnt.length||S.fast.some(id=>!rowOf(id).done);
+  if(show.length||rest||S.dn)h+=`<h3 class="go">${show.length||!rest?'ابدأ بهذا الآن':'أعمالك'}<button class="vw" onclick="vwOpen()">يظهر ${AR(N)}، غيّر</button></h3>`;
+  if(show.length)h+=`<ul class="rows">${show.map(id=>rowHTML(id).replace(/<span class="core">[^<]*<\/span>/,'').replace('</li>',S.q.length>show.length?`<button class="lt" onclick="later('${id}')" aria-label="لاحقاً: ${rowOf(id).t.replace(/"/g,'')}">لاحقاً</button></li>`:'</li>')).join('')}</ul>`;
+  else if(rest)h+=`<div class="alldone">أتممت ما اخترته ${s.h==='night'?'لهذه الليلة':'لليوم'}، تقبّل الله منك.</div>`;
+  else if(S.dn&&left)h+='<div class="alldone">أتممت الأعمال كلها، تقبّل الله منك.</div>';
+  if(rest)h+=show.length?`<button class="link" onclick="peek(1)">عرض كل الأعمال، بقي ${AR(rest)}</button>`:'<button class="link" onclick="oneMore()">أريد عملاً آخر</button>';
+  return h+sect(s.h==='night'?'عدّادات الليلة':'عدّادات اليوم',S.cnt);}
+/* الصوم سطر وحده بزر واحد. إن كان لليوم أكثر من عمل صوم فعلامتها واحدة */
+function fastRow(id,i){const r=rowOf(id);return `<li data-r="${id}"><button class="rt" onclick="rdOpen('${id}')"><b>${r.t}</b>${r.s?`<small>${r.s}</small>`:''}</button>${i?'':`<button class="fs1 ${r.done?'on':''}" aria-pressed="${r.done}" onclick="setDone('${r.key}',${!r.done});refreshViews()">${r.done?'صائم ✓':'أنا صائم'}</button>`}</li>`;}
+function later(id){const s=curSel(),u=vLate(s);u.L=[...u.L.filter(x=>x!==id),id];UI.late=u;uiSave();refreshViews();}
+function oneMore(){const s=curSel(),u=vLate(s);u.x=stepsOf(s,groupsOf(s.n,s.h)).dn+1-st.vn;UI.late=u;uiSave();refreshViews();}
+function peek(on){PEEK=on?vKey(curSel()):'';refreshViews();}
+/* نافذة «كم عملاً يظهر لك؟» */
+function vwDraw(){const n=st.vn||0,m=st.vm===0?0:1,B=(L,v,f)=>`<div class="seg">${L.map(([k,t])=>`<button class="${k===v?'on':''}" aria-pressed="${k===v}" onclick="${f}(${k})">${t}</button>`).join('')}</div>`;
+  $('vw').innerHTML=`<div><h2 id="vwH" tabindex="-1">كم عملاً يظهر لك؟</h2><p class="muted">تقدر تغيّره في أي وقت.</p>${B([[3,'٣'],[5,'٥'],[7,'٧'],[0,'الكل']],n,'vwNum')}
+   ${n?`<h2>وبعد أن تنجزها؟</h2><p class="muted">${m?'كلما أتممت عملاً ظهر التالي مكانه.':'تنجز عددك وتنتهي، ولا يظهر غيرها إلا إذا طلبت.'}</p>${B([[1,'أظهر غيرها'],[0,'تكفيني اليوم']],m,'vwMode')}`:''}<button class="go1" onclick="vwClose()">تم</button></div>`;}
+function vwOpen(n){if(n)vwNum(n);$('vw').classList.add('on');document.body.style.overflow='hidden';ovPush('vw');vwDraw();$('vwH').focus();}
+function vwSet(k,v){st[k]=v;PEEK='';if(UI.late)UI.late.x=0;save();uiSave();if(curView==='today')renderToday();vwDraw();}
+function vwNum(n){vwSet('vn',n);}
+function vwMode(m){vwSet('vm',m);}
+function vwCloseNow(){$('vw').classList.remove('on');$('vw').innerHTML='';document.body.style.overflow='';}
+function vwClose(){ovPop('vw',vwCloseNow);}
+function vwNo(){st.vn=0;save();refreshViews();}
 function renderToday(){
   const el=$('v-today'),i=todayIndex(),s=curSel(),night=s.h==='night',cur=night?s.n===nx(i):s.n===i,T=tally(s.n,s.h);
   const old=el.querySelector('.strip'),x0=old&&stripFor===s.n?old.scrollLeft:null;
   const G=groupsOf(s.n,s.h),fin=[],isD=id=>rowOf(id)?.done;
-  let L='';
-  for(const [t,ids] of G){const u=ids.filter(id=>!isD(id));fin.push(...ids.filter(isD));L+=sect(t,u,`<small>بقي ${AR(u.length)}</small>`);}
+  let L='';TQ=null;const few=cur&&st.vn>0,peeked=few&&PEEK===vKey(s);
+  if(peeked)L=`<h3 class="go">كل الأعمال<button class="vw" onclick="peek(0)">ارجع إلى ${AR(st.vn)}</button></h3>`;
+  if(few&&!peeked){L=fewHTML(s,G);const F0=stepsOf(s,G).fast;G.forEach(([,ids])=>fin.push(...ids.filter(id=>isD(id)&&!F0.includes(id))));}
+  else for(const [t,ids] of G){const u=ids.filter(id=>!isD(id));fin.push(...ids.filter(isD));L+=sect(t,u,`<small>بقي ${AR(u.length)}</small>`);}
   let msg='';
   if(i<1)msg=`<div class="note">${i===0?`الليلة أول ليلة من ${ML}.`:`يبدأ ${ML} بعد ${daysW(-i)}.`} الليلة الأولى من مغرب ${fmt(dateOf(0))}.</div>`;
   if(i>MX)msg=`<div class="note">انقضى شهر ${MN}، تقبّل الله أعمالكم.</div>`;
@@ -1018,12 +1081,14 @@ function renderToday(){
   msg+=monNote(i,s,cur);
   const A=alertsFor(s.n,s.h);
   if(A.length)msg+=`<div class="note"><b>المواقيت</b><ul class="al">${A.map(([w,t])=>`<li><b>${w}:</b> ${t}</li>`).join('')}</ul></div>`;
+  if(cur&&st.vn==null&&T.t)msg+=`<div class="note"><b>جديد:</b> تقدر تجعل الأعمال تظهر لك قليلاً قليلاً، وكلما أتممت عملاً ظهر التالي.<br><button class="btn s" onclick="vwOpen(3)">جرّبه</button> <button class="btn o s" onclick="vwNo()">أبقها كما هي</button></div>`;
   const all=T.t>0&&T.d===T.t;
   let after='';
   if(cur&&night&&i>=1&&i<=MX){const d=tally(i,'day');if(d.t>d.d)after+=`<button class="link" onclick="setHalf('day')">بقي ${AR(d.t-d.d)} من أعمال النهار، افتحها</button>`;}
   if(cur&&i>1){const m=itemsOf(pd(i)).filter(([,k])=>!st.done[k]&&!hid(k)).length;if(m)after+=`<button class="link" onclick="show('missed')">لم تؤشّر ${AR(m)} من الأعمال الخاصة بأمس، افتح «ما فاتني»</button>`;}
+  if(cur&&st.vn===0)after+='<button class="link" onclick="vwOpen()">اختر كم عملاً يظهر لك</button>';
   el.innerHTML=`<div class="sky ${s.h}"><div class="moonrow">${moonOf(s.n,92)}<div><h1>${night?'ليلة ':''}${s.n===31&&RM?(night?'العيد':'عيد الفطر'):dayL(s.n)}</h1>
-    <p>${night?'من مغرب '+fmt(dateOf(pd(s.n))):fmt(dateOf(s.n))}</p>${T.t?`<p id="tally">أنجزت ${AR(T.d)} من ${AR(T.t)}</p>`:''}
+    <p>${night?'من مغرب '+fmt(dateOf(pd(s.n))):fmt(dateOf(s.n))}</p>${T.t?`<p id="tally">${T.d||!cur?`أنجزت ${AR(T.d)} من ${AR(T.t)}`:'ابدأ بعمل واحد'}</p><div class="skb" aria-hidden="true"><i style="width:${Math.round(T.d/T.t*100)}%"></i></div>`:''}
     ${cur||i<1||i>MX?'':'<button class="now0" onclick="resetDay()">ارجع إلى الآن</button>'}</div></div>
     <div class="strip">${DL().map(n=>`<button class="${n===s.n?'on':''}" onclick="setDay(${n})" aria-label="${n>30?'عيد الفطر':dayL(n)}">${moonOf(n,26)}${n>30?'العيد':AR(n)}${occDot(n)}</button>`).join('')}</div></div>
   ${occBar(s)}
@@ -1042,7 +1107,7 @@ function renderMonth(){
   const i=todayIndex(),last=Math.min(MX,i);let f=0,d=0,t=0;
   for(const n of DL()){if(st.done[`c${n}-0`])f++;if(n<=last){const p=progress(n);d+=p.d;t+=p.t;}}
   const L=occAll(),up=L.filter(o=>occLeft(o)>=0),past=L.filter(o=>occLeft(o)<0);
-  $('v-month').innerHTML=`<div class="sky night"><h1>شهر ${MN} ١٤٤٨</h1><p style="margin:2px 0 0">${f?`صمت ${f===1?'يوماً واحداً':daysW(f)}`:'لم تسجّل صوماً بعد'}${t?`، وأنجزت ${AR(Math.round(d/t*100))}٪ من الأعمال حتى اليوم`:''}</p>
+  $('v-month').innerHTML=`<div class="sky night"><h1>شهر ${MN} ١٤٤٨</h1><p style="margin:2px 0 0">${f?`صمت ${f===1?'يوماً واحداً':daysW(f)}`:'لم تسجّل صوماً بعد'}${d?`، وأنجزت ${AR(Math.max(1,Math.round(d/t*100)))}٪ من الأعمال حتى اليوم`:''}</p>
   <div class="cal">${DL().map(n=>{const p=progress(n);return `<button class="${n===Math.max(1,i)?'on':''}" onclick="openDay(${n})" aria-label="${n>30?'عيد الفطر':dayL(n)}، ${fmt(dateOf(n))}">${moonOf(n,28)}${n>30?'العيد':AR(n)}<u><i style="width:${Math.round(p.d/p.t*100)}%"></i></u>${occDot(n)}</button>`;}).join('')}</div></div>
   <div class="pad"><h3 id="occs">المناسبات القادمة</h3>${up.length?`<ul class="ol">${up.map(occRow).join('')}</ul>`:'<p class="muted">انتهت مناسبات الشهر.</p>'}
   ${past.length?`<details data-o="past"><summary>مناسبات مضت (${AR(past.length)})</summary><ul class="ol">${past.map(occRow).join('')}</ul></details>`:''}
@@ -1075,8 +1140,8 @@ function renderDaily(){
 let RD=null; /* {id,list,tab,book} */
 function rdOpen(id){const r=rowOf(id);if(!r)return;
   const ids=[...document.querySelectorAll('section.view.on [data-r]')].map(x=>x.dataset.r);
-  const list=RD?RD.list:[...new Set(ids)];
-  RD={id,list:list.includes(id)?list:[id,...list],tab:'text',book:r.pages.book||0};
+  const list=RD?RD.list:curView==='today'&&TQ?.includes(id)?TQ:[...new Set(ids)];
+  RD={id,list:list.includes(id)?list:[id,...list],tab:'text',book:r.pages.book||0,tip:1};
   $('rd').classList.add('on');document.body.style.overflow='hidden';ovPush('rd');rdDraw();}
 function rdText(r){const it=r.it;let h='';
   if(it.big){const doc=new DOMParser().parseFromString(bigSrc(),'text/html').getElementById('big-'+it.big);doc.querySelector('h3')?.remove();
@@ -1097,7 +1162,29 @@ function rdDraw(keep){if(!RD)return;const r=rowOf(RD.id),b=$('rdB'),y=b.scrollTo
     b.querySelectorAll('img[data-p]').forEach(im=>rdPage(im,/^m/.test(im.dataset.p)?im.dataset.p:+im.dataset.p));}
   else if(r.z){b.innerHTML='';b.appendChild($('fz'));F={n:r.n,k:r.z,it:r.it};wake();fscShow();}
   else b.innerHTML=(txt||'<p class="muted">ضع علامة «أتممت» بعد أدائه.</p>')+srcHTML(RD.id);
-  b.scrollTop=keep?y:0; rdFoot(); if(!keep)rdWarm();}
+  b.scrollTop=keep?y:0; if(!keep)rdResume();rdLine(); rdFoot(); if(!keep)rdWarm();}
+/* ===== مكان القراءة في الأدعية الطويلة: يُحفظ كنسبة، فيبقى صحيحاً لو تغيّر حجم الخط ===== */
+const POS_DAYS=3;
+function posKey(){if(!RD||RD.tab!=='text')return '';const it=rowOf(RD.id)?.it;return it?.dua?CM+':'+it.dua:it?.big?CM+':b:'+it.big:'';}
+const rdLong=()=>{const b=$('rdB');return !!posKey()&&b.scrollHeight>b.clientHeight*2;};
+let posT=0;const posFlush=()=>{clearTimeout(posT);posT=0;uiSave();};
+function rdLine(){const on=rdLong(),b=$('rdB'),p=$('rdP');p.classList.toggle('on',on);if(on)p.firstElementChild.style.transform=`scaleX(${Math.min(1,b.scrollTop/(b.scrollHeight-b.clientHeight))})`;}
+function rdMark(){if(!rdLong())return;const b=$('rdB'),k=posKey(),y=b.scrollTop,end=b.scrollHeight-b.clientHeight;
+  if(y<b.clientHeight*.5||y>end-60)delete UI.pos[k];else UI.pos[k]=[+(y/b.scrollHeight).toFixed(4),Date.now()];
+  if(!posT)posT=setTimeout(posFlush,500);}
+const rdUntip=()=>$('rdB').querySelector('.rback')?.remove();
+function rdResume(){const b=$('rdB'),k=posKey(),p=UI.pos[k];if(!p||!rdLong())return;
+  if(Date.now()-p[1]>POS_DAYS*864e5){delete UI.pos[k];return;}
+  if(RD.tip){const d=document.createElement('div');d.className='rback';d.innerHTML='<span>رجعنا بك إلى مكانك</span><button onclick="rdTop()">من البداية</button>';b.prepend(d);setTimeout(()=>d.remove(),6000);}
+  RD.tip=0;const go=()=>{b.scrollTop=p[0]*b.scrollHeight;};go();const y=b.scrollTop,id=RD.id;
+  /* لو تأخّر خط الدعاء تتغيّر الأطوال، فنصحّح المكان ما لم يتحرك القارئ */
+  if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(RD&&RD.id===id&&RD.tab==='text'&&Math.abs(b.scrollTop-y)<2)go();});}
+function rdTop(){rdUntip();$('rdB').scrollTop=0;delete UI.pos[posKey()];posFlush();rdLine();}
+/* من أتمّ الدعاء يبدأ من أوله في المرة القادمة */
+function posDone(k){const it=keyItem(k)?.it,q=it?.dua?CM+':'+it.dua:it?.big?CM+':b:'+it.big:'';if(q&&UI.pos[q]){delete UI.pos[q];posFlush();}}
+$('rdB').addEventListener('scroll',()=>{if(!RD)return;rdMark();rdLine();},{passive:true});
+window.addEventListener('pagehide',()=>{if(posT)posFlush();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&posT)posFlush();});
 function rdPage(im,n){const im0=RD.id+RD.book;
   im.onclick=()=>typeof n==='string'?pvBook(+n.slice(1)):pv(rowOf(RD.id).pages.img,rowOf(RD.id).pages.img.indexOf(n));
   const w=rdW(),h=pgHit(n,w);if(h){im.src=h;return;}
@@ -1116,11 +1203,11 @@ function rdNextId(){const j=RD.list.indexOf(RD.id);return RD.list.slice(j+1).fin
 function rdFoot(){if(!RD)return;const r=rowOf(RD.id),ok=$('rdOk'),nx=rdNextId(),n=nx&&rowOf(nx);
   ok.style.display=r.key||r.z?'':'none';ok.classList.toggle('on',!!r.done);ok.textContent=r.done?'تمّ ✓ (تراجع)':'أتممت';
   $('rdN').innerHTML=n?`<small>العمل التالي</small><span>${n.t}</span>`:'<span>رجوع إلى القائمة</span>';}
-function rdNext(){const nx=rdNextId();if(!nx){rdClose();return;}RD.id=nx;RD.tab='text';RD.book=rowOf(nx).pages.book||0;rdDraw();}
+function rdNext(){const nx=rdNextId();if(!nx){rdClose();return;}RD.id=nx;RD.tab='text';RD.tip=1;RD.book=rowOf(nx).pages.book||0;rdDraw();}
 function rdDone(){const r=rowOf(RD.id);if(r.z){zDone(r.n,r.z);rdFoot();return;}setDone(r.key,!r.done);rdFoot();}
-function rdCloseNow(){if(!RD)return;$('rd').classList.remove('on');$('fsc').appendChild($('fz'));F=null;RD=null;unwake();$('rdB').innerHTML='';document.body.style.overflow='';refreshViews();}
+function rdCloseNow(){if(!RD)return;if(posT)posFlush();$('rdP').classList.remove('on');$('rd').classList.remove('on');$('fsc').appendChild($('fz'));F=null;RD=null;unwake();$('rdB').innerHTML='';document.body.style.overflow='';refreshViews();}
 function rdClose(){ovPop('rd',rdCloseNow);}
-function setDone(k,on){if(on)st.done[k]=1;else delete st.done[k];save();const fd=fastDayOf(k);if(fd)setFast(fd,on);if(on)vib(fd?[50,40,90]:15);}
+function setDone(k,on){if(on)posDone(k);if(on)st.done[k]=1;else delete st.done[k];save();const fd=fastDayOf(k);if(fd)setFast(fd,on);if(on)vib(fd?[50,40,90]:15);}
 function bigSrc(){return SH?SHD.big():`<div>
 
   <div class="card" id="big-raghaib"><h3>ليلة الرغائب <a href="#" class="ref bk" onclick="pvBook(32);return false">📖 ص ٣٢</a></h3>
@@ -1258,7 +1345,7 @@ function fscReset(){if(!F)return;const v=st.cnt[fKey()]||0;if(!v)return;if(!sure
 function fscCloseNow(){if(!F)return;$('fsc').classList.remove('on');if(!RD)document.body.style.overflow='';unwake();F=null;refreshViews();}
 function fscClose(){ovPop('fsc',fscCloseNow);}
 document.getElementById('fz').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();fscAdd(1);});
-document.addEventListener('keydown',e=>{if($('pv').classList.contains('on'))return;if(e.key==='Escape'){if($('fsc').classList.contains('on'))fscClose();else if(RD)rdClose();return;}
+document.addEventListener('keydown',e=>{if($('pv').classList.contains('on'))return;if(e.key==='Escape'){if($('vw').classList.contains('on'))vwClose();else if($('fsc').classList.contains('on'))fscClose();else if(RD)rdClose();return;}
   if(F&&(e.key===' '||e.key==='Enter')&&!e.target.closest('button')){e.preventDefault();fscAdd(1);}});
 
 
@@ -1614,7 +1701,7 @@ function obM(d){OB.m=Math.max(900,Math.min(1320,OB.m+d));obDraw();}
 function obDark(v){st.dark=v;save();theme(()=>{applyPrefs();if(OB)obDraw();});}
 function obCancel(){ovPop('ob',obCloseNow);}
 function obGo(d){if(d>0&&!OB.s)return;if(OB.i+d<3){OB.i+=d;obDraw();$('obH').focus();return;}
-  setStart(OB.s);st.mg=String(Math.floor(OB.m/60)).padStart(2,'0')+':'+String(OB.m%60).padStart(2,'0');st.setup=1;SEL=null;save();sd.value=st.start;mg.value=st.mg;lastIdx=todayIndex();lastEve=isEve();
+  setStart(OB.s);st.mg=String(Math.floor(OB.m/60)).padStart(2,'0')+':'+String(OB.m%60).padStart(2,'0');if(!st.setup&&st.vn==null&&!Object.keys(st.done).length)st.vn=3;st.setup=1;SEL=null;save();sd.value=st.start;mg.value=st.mg;lastIdx=todayIndex();lastEve=isEve();
   const again=OB.again;if(monSync())return;ovPop('ob',obCloseNow);if(again)renderAll();else{show('today',true);insAsk();}}
 /* ===== زر الرجوع في الهاتف يغلق النوافذ ويعود للتبويب السابق ===== */
 let curView='today';
@@ -1627,9 +1714,10 @@ window.addEventListener('popstate',e=>{const s=e.state||{v:'today'};
   if(RD&&!['rd','pv','fsc'].includes(s.ov))rdCloseNow();
   if(OB&&OB.again&&s.ov!=='ob')obCloseNow();
   if(INS==='by'&&s.ov!=='ins')insCloseNow();
+  if($('vw').classList.contains('on')&&s.ov!=='vw')vwCloseNow();
   if(!s.ov&&s.v&&s.v!==curView)show(s.v,true);});
 function applyPrefs(){document.body.style.fontSize=(16*st.fs)+'px';document.body.classList.toggle('dark',!!st.dark);}
-function fsz(d){st.fs=Math.max(.8,Math.min(1.6,Math.round((st.fs+d*.1)*10)/10));save();applyPrefs();}
+function fsz(d){st.fs=Math.max(.8,Math.min(1.6,Math.round((st.fs+d*.1)*10)/10));save();const b=$('rdB'),q=RD&&RD.tab==='text'?b.scrollTop/b.scrollHeight:0;applyPrefs();if(q){b.scrollTop=q*b.scrollHeight;rdLine();}}
 /* motion.js يستبدل theme بتلاشٍ ناعم */
 let theme=f=>f();
 function dark(){st.dark=!st.dark;save();theme(()=>{applyPrefs();if(curView==='more'){renderMore();const m=document.querySelector('meta[name=theme-color]');if(m)m.content=st.dark?'#0e1628':'#f3f6f8';}});}
