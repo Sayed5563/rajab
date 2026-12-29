@@ -699,10 +699,10 @@ const SRC={c0:{m:84},c1:{m:78,q:121},c2:{q:147},c4:{m:102},c5:{m:106},c7:{m:106}
  r0:{m:'٨٢–٨٣',q:125},r1:{m:82},rt0:{m:83,q:125},
  'd1-0':{m:84},'d1-1':{m:107,q:148},'d1-5':{m:99},'d3-0':{q:149},'d13-0':{m:108},'d13-1':{m:'١٠٩–١١٧'},'d13-2':{m:117},'d14-0':{m:108},'d15-0':{m:'١٠٨، ١١٨'},'d15-2':{m:'١٠٧، ١٢٠',q:158},'d15-3':{m:120,q:160},'d15-4':{m:120,q:159},'d15-5':{m:120},'d15-6':{m:117},
  'd22-0':{q:173},'d25-0':{q:175},'d27-0':{q:'١٨٠–١٨١'},'d27-1':{q:181},'d27-2':{q:182},'d27-3':{q:'١٨١–١٨٢'},'d27-4':{m:127},'d27-5':{q:183},'d27-6':{q:183},'d29-0':{m:128},'d30-0':{m:128},'d30-1':{m:127}};
-function srcOf(id){const r=rowOf(id.includes(':')?id:'k:'+id);if(!r||!SH&&r.it.big&&!r.key)return '';
-  const m=/^([a-z]+)(\d+)-(\d+)$/.exec(r.key||r.z&&zParent(r.n,r.z)||''),x=SH?r.it.src||(m&&m[1]!=='w'&&r.z?keyItem(m[0])?.it.src:0)||DUAS[r.it.dua]?.src||(r.it.big&&BIG[r.it.big][4])||{f:1}:m&&(SRC[m[0]]||SRC[m[1]+m[3]])||{},A=[],P=v=>typeof v==='number'?AR(v):v;
+function srcOf(id){const r=rowOf(id.includes(':')?id:'k:'+id),xm=xMon(id),SHx=xm?xm!=='r':SH;if(!r||!SHx&&r.it.big&&!r.key)return '';
+  const m=/^([a-z]+)(\d+)-(\d+)$/.exec(r.key||r.z&&zParent(r.n,r.z)||''),x=SHx?r.it.src||(m&&m[1]!=='w'&&r.z?keyItem(m[0])?.it.src:0)||DUAS[r.it.dua]?.src||(r.it.big&&BIG[r.it.big][4])||{f:1}:m&&(SRC[m[0]]||SRC[m[1]+m[3]])||{},A=[],P=v=>typeof v==='number'?AR(v):v;
   if(x.m)A.push('المراقبات، ص '+P(x.m)); if(x.q)A.push('إقبال الأعمال، ص '+P(x.q)); if(r.pages.book)A.push('مناهل الرجاء، ص '+AR(r.pages.book));
-  if(SH){if(x.f)A.push(x.f===2?'والنص من مفاتيح الجنان':'مفاتيح الجنان');else if(DUAS[r.it.dua]?.src?.v)A.push('والتشكيل من مفاتيح الجنان');return A.join('؛ ');}
+  if(SHx){if(x.f)A.push(x.f===2?'والنص من مفاتيح الجنان':'مفاتيح الجنان');else if(DUAS[r.it.dua]?.src?.v)A.push('والتشكيل من مفاتيح الجنان');return A.join('؛ ');}
   if(!A.length)A.push(m&&m[1]==='w'?'مفاتيح الجنان':r.pages.img?'كتيّب «أين الرجبيون؟»':r.it.dua?'مفاتيح الجنان':'كتيّب «أين الرجبيون؟»');
   return A.join('؛ ');}
 const srcHTML=id=>{const s=srcOf(id);return s?`<p class="srcs"><b>المصدر:</b> ${s}</p>`:'';};
@@ -926,7 +926,7 @@ function rowOf(id){const [a,b,c]=id.split(':');
   if(a==='z'){const n=+b,x=dailyZ(n).find(y=>y.k===c);if(!x)return null;const v=st.cnt[dKey(n,c)]||0;
     return {id,z:c,n,it:x,t:plain(x.t),s:plain(x.zs||x.z),v,done:zIsDone(n,c),pages:{book:x.ref,img:(TIMG.find(([q])=>plain(x.t).startsWith(q))||[])[1]}};}
   if(a==='u'){const d=DUAS[b];return d&&{id,it:{dua:b},t:d.t,s:d.w,pages:{book:d.ref,img:IMG[b]}};}
-  if(a==='l'){const L=LONG[+b];return L&&{id,it:{},t:L[0],s:'من صفحات الكتاب',pages:{book:L[1]}};}
+  if(a==='l'){const L=LONG0[+b];return L&&{id,it:{},t:L[0],s:'من صفحات الكتاب',pages:{book:L[1]}};}
   if(a==='b'){const g=BIG[b];return g&&{id,it:{big:b},t:g[0],s:g[1],pages:{book:g[2],img:g[3]}};}
   return null;}
 function pagesOf(it,x){const im=it.img||(it.dua&&IMG[it.dua])||(TIMG.find(([s])=>it.t.startsWith(s))||[])[1];
@@ -1127,14 +1127,16 @@ function near(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i
 /* أبو وأبا وأبي كلمة واحدة في البحث */
 const abu=t=>t.replace(/(^| )اب[وا](?= )/g,'$1ابي');
 let DIX=null;
-const duaIx=()=>DIX||=[...Object.keys(DUAS).map(k=>'u:'+k),...LONG.map((_,j)=>'l:'+j)].map(id=>{const r=rowOf(id),raw=r.it.dua?plain(DUAS[r.it.dua].txt):'',M=[];return {id,t:abu(norm(r.t)),s:' '+abu(norm(r.s))+' ',raw,x:norm(raw,M),M};});
+const duaIx=()=>DIX||=[...Object.keys(DUAS).map(k=>'u:'+k),...Object.keys(xDuas()).map(k=>'u:'+k),...LONG0.map((_,j)=>'l:'+j)].map(id=>{const r=rowOf(id),raw=r.it.dua?plain(DUAS[r.it.dua].txt):'',M=[];return {id,t:abu(norm(r.t)),s:' '+abu(norm(r.s))+' ',raw,x:norm(raw,M),M};});
 /* النتائج: من اسمه يطابق، ثم من وصفه، ثم من نصّه. وإن لم نجد نتسامح في حرف واحد */
+/* النص الواحد في شهرين يظهر مرة واحدة، والشهر المفتوح أولى */
+const duaOne=R=>{const S=new Set();return R.filter(([d])=>!d.raw||!S.has(d.raw)&&S.add(d.raw));};
 function duaFind(q){const n=norm(q).trim(),W=abu(n).split(' ').map(w=>w.length>4&&w.startsWith('ال')?w.slice(2):w);if(n.length<2)return [];
   const P=[[],[],[]];for(const d of duaIx()){const a=n.length>3?d.x.indexOf(n):-1;
     if(W.every(w=>d.t.includes(w)))P[0].push([d]);else if(W.every(w=>d.t.includes(w)||d.s.includes(w)))P[1].push([d]);else if(a>=0)P[2].push([d,a,a+n.length]);}
-  const R=P.flat();if(R.length)return R;
-  const S=w=>w.replace(/^ال/,'');return duaIx().filter(d=>W.every(w=>d.t.includes(w)||(w.length>3&&d.t.split(' ').some(v=>near(S(v),w))))).map(d=>[d]);}
-function duaRow([d,a,z]){const h=rowHTML(d.id);if(a==null)return h;
+  const R=duaOne(P.flat());if(R.length)return R;
+  const S=w=>w.replace(/^ال/,'');return duaOne(duaIx().filter(d=>W.every(w=>d.t.includes(w)||(w.length>3&&d.t.split(' ').some(v=>near(S(v),w))))).map(d=>[d]));}
+function duaRow([d,a,z]){const x=xMon(d.id),h=rowHTML(d.id).replace('</li>',()=>x?`<span class="core">${MNS[x]}</span></li>`:'</li>');if(a==null)return h;
   const R=d.raw,f=d.M[a],t=d.M[z]??R.length,b=f>25?R.indexOf(' ',f-25)+1:0,e=x=>x.replace(/</g,'&lt;');
   return h.replace(/<small>[\s\S]*?<\/small>/,()=>`<small>${b?'…':''}${e(R.slice(b,f))}<mark>${e(R.slice(f,t))}</mark>${e(R.slice(t,t+60))}</small>`).replace(`rdOpen('${d.id}')`,`rdFind('${d.id}')`);}
 /* أدعية هذا اليوم أو الليلة، بعلاماتها */
@@ -1145,7 +1147,7 @@ function duaList(){const q=$('dQ').value,n=norm(q).trim(),el=$('dL');$('dX').hid
   if(n.length<2){const S=Object.keys(DUAS).filter(k=>!LDUA_KEYS.includes(k)&&!WDUAS[k]);
     el.innerHTML=duaNow()+sect('أدعية وزيارات عامة',Object.keys(WDUAS).map(k=>'u:'+k))+sect('قصيرة',S.map(k=>'u:'+k))+sect('طويلة',LDUA_KEYS.map(k=>'u:'+k))+sect('من صفحات الكتاب',LONG.map((_,j)=>'l:'+j));return;}
   const R=duaFind(q);
-  el.innerHTML=R.length?`<h3>النتائج<small>${AR(R.length)}</small></h3><ul class="rows">${R.map(duaRow).join('')}</ul>`:`<div class="note"><b>لم نجد دعاءً بهذه الكلمات.</b><br>جرّب كلمة واحدة من اسمه أو من نصّه. البحث في أدعية ${RM?ML:'شهر '+MN} والأدعية العامة.</div>`;}
+  el.innerHTML=R.length?`<h3>النتائج<small>${AR(R.length)}</small></h3><ul class="rows">${R.map(duaRow).join('')}</ul>`:`<div class="note"><b>لم نجد دعاءً بهذه الكلمات.</b><br>جرّب كلمة واحدة من اسمه أو من نصّه. البحث يشمل أدعية رجب وشعبان ورمضان والأدعية العامة.</div>`;}
 function duaType(){duaList();const y=$('v-duas').offsetTop;if(window.scrollY>y)window.scrollTo(0,0);}
 function duaClear(){$('dQ').value='';duaType();$('dQ').focus();}
 function renderDuas(){$('v-duas').innerHTML=`<h2>الأدعية والزيارات</h2><form class="dq" role="search" onsubmit="$('dQ').blur();return false"><input id="dQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اسم الدعاء أو كلمة منه" aria-label="ابحث في الأدعية" oninput="duaType()"><button type="button" id="dX" onclick="duaClear()" aria-label="امسح البحث" hidden>✕</button></form><div id="dL" aria-live="polite"></div>`;duaList();}
@@ -1205,7 +1207,7 @@ function rdDraw(keep){if(!RD)return;const r=rowOf(RD.id),b=$('rdB'),y=b.scrollTo
   b.scrollTop=keep?y:0; if(!keep)rdResume();rdLine(); rdFoot(); if(!keep)rdWarm();}
 /* ===== مكان القراءة في الأدعية الطويلة: يُحفظ كنسبة، فيبقى صحيحاً لو تغيّر حجم الخط ===== */
 const POS_DAYS=3;
-function posKey(){if(!RD||RD.tab!=='text')return '';const it=rowOf(RD.id)?.it;return it?.dua?CM+':'+it.dua:it?.big?CM+':b:'+it.big:'';}
+function posKey(){if(!RD||RD.tab!=='text')return '';const it=rowOf(RD.id)?.it;return it?.dua?/^[rsm]\./.test(it.dua)?it.dua.replace('.',':'):CM+':'+it.dua:it?.big?CM+':b:'+it.big:'';}
 const rdLong=()=>{const b=$('rdB');return !!posKey()&&b.scrollHeight>b.clientHeight*2;};
 let posT=0;const posFlush=()=>{clearTimeout(posT);posT=0;uiSave();};
 function rdLine(){const on=rdLong(),b=$('rdB'),p=$('rdP');p.classList.toggle('on',on);if(on)p.firstElementChild.style.transform=`scaleX(${Math.min(1,b.scrollTop/(b.scrollHeight-b.clientHeight))})`;}
@@ -1445,6 +1447,14 @@ const STEPS={
 const STEPC={};
 function stepList(id){const L=[];STEPS[id].g.forEach(([,a])=>a.forEach(x=>L.push(x)));L.forEach((x,j)=>{x.key=`s-${id}-${j}`;if(x.c)STEPC[x.key]={t:x.t,z:x.z||'',g:x.c};});return L;}
 /* شعبان ورمضان: نضع بياناتهما مكان بيانات رجب، وباقي الموقع كما هو */
+/* نسخة من أدعية رجب قبل أن تحلّ بيانات الشهر مكانها، ليجدها البحث من أي شهر */
+const RJD=Object.fromEntries(Object.entries(DUAS).filter(([k])=>!WDUAS[k])),RJI={...IMG},LONG0=LONG.slice();
+/* أدعية الأشهر الأخرى مفاتيحها مثل m.iftitah (r رجب، s شعبان، m رمضان). نضعها خلف DUAS: تُقرأ بمفتاحها ولا تظهر في القوائم. تُحضَّر عند أول بحث */
+let XD=null;
+function xDuas(){if(XD)return XD;XD={};const D={...WDUAS,...RJD},X={r:RJD,s:HAS_S?SHABAN(D).DUAS:{},m:HAS_M?RAMADAN(D).DUAS:{}},I={};
+  for(const m in X)if(m!==CM)for(const k in X[m]){XD[m+'.'+k]=X[m][k];if(m==='r'&&RJI[k])I['r.'+k]=RJI[k];}
+  Object.setPrototypeOf(DUAS,XD);Object.setPrototypeOf(IMG,I);return XD;}
+const xMon=id=>/^u:([rsm])\./.exec(id)?.[1]||(id[0]==='l'&&SH?'r':'');
 const SHD=RM?RAMADAN(DUAS):SH?SHABAN(DUAS):null;
 if(SH){const A=(a,b)=>{a.length=0;a.push(...b);},O=(a,b)=>{Object.keys(a).forEach(k=>delete a[k]);Object.assign(a,b);};
   A(COMMON,SHD.COMMON);A(FRIDAY,SHD.WEEKLY);A(OCC,SHD.OCC);A(CNT,SHD.CNT);A(HIDE,SHD.HIDE);A(LDUA_KEYS,SHD.LKEYS);[RAGHAIB,LONG,TIMG].forEach(a=>A(a,[]));
